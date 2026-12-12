@@ -105,6 +105,13 @@ class RemoteManager(
     init {
         scope.launch {
             selected.distinctUntilChanged { a, b -> a?.id == b?.id }.collect { device ->
+                // Switching TVs drops any connection still being attempted to the previous one,
+                // so the new TV does not wait for the old one to time out.
+                connectJob?.takeIf { it.isActive }?.let {
+                    Diagnostics.log("app", "stopped connecting to '${_controller.value?.device?.name}' because another TV was chosen")
+                    it.cancel()
+                }
+                reconnectJob?.cancel()
                 _controller.value?.disconnect()
                 if (device != null) {
                     Diagnostics.log(
@@ -114,7 +121,7 @@ class RemoteManager(
                     )
                 }
                 _controller.value = device?.let { controllers.create(it, credentials.get(it.id)) }
-                _controller.value?.let { c -> withContext(Dispatchers.IO) { c.connect() } }
+                connectJob = _controller.value?.let { c -> scope.launch(Dispatchers.IO) { c.connect() } }
             }
         }
         scope.launch {
@@ -126,7 +133,8 @@ class RemoteManager(
         scope.launch {
             var checked: String? = null
             connectionState.collect { state ->
-                val device = selected.value ?: return@collect
+                // The device whose connection this state belongs to, and only while it is still the chosen one.
+                val device = _controller.value?.device?.takeIf { it.id == selected.value?.id } ?: return@collect
                 if (state is ConnectionState.Connected) checked = null
                 if (state is ConnectionState.Error && checked != device.id + device.host) {
                     checked = device.id + device.host
@@ -162,6 +170,7 @@ class RemoteManager(
     }
 
     private var reconnectJob: Job? = null
+    private var connectJob: Job? = null
 
     /** Called whenever a command is sent, so the lock-screen remote can appear and stay. */
     var onActivity: (() -> Unit)? = null

@@ -17,7 +17,12 @@ import dev.amrakshay.atvremote.protocol.VOICE_SAMPLE_RATE
 import dev.amrakshay.atvremote.protocol.ClientIdentity
 import dev.amrakshay.atvremote.protocol.PairingSession
 import dev.amrakshay.atvremote.protocol.RemoteSession
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -39,8 +44,6 @@ class GoogleTvController(
     initialDevice: TvDevice,
     private val serializedIdentity: String?,
     private val scope: CoroutineScope,
-    /** Looks the device up on the network when its stored address stops answering. */
-    private val findHost: suspend (TvDevice) -> String? = { null },
     /** Called with the device at its new address, so it can be saved. */
     private val onMoved: (TvDevice) -> Unit = {},
     /** Every Google TV on the network now, as (advertised name, address). */
@@ -85,10 +88,21 @@ class GoogleTvController(
             return
         }
         _state.value = ConnectionState.Connecting
-        connectAt(id, retryElsewhere = true)
+        // Look the Google TVs on the network up while the saved address is being tried, so a
+        // TV that has moved or is off costs one lookup rather than a failed connection and then
+        // a lookup. The lookup is dropped as soon as the saved address answers.
+        coroutineScope {
+            val lookup = async(Dispatchers.IO) { runCatching { listAndroidTvs() }.getOrDefault(emptyList()) }
+            try {
+                connectAt(id, lookup)
+            } finally {
+                lookup.cancel()
+            }
+        }
     }
 
-    private suspend fun connectAt(id: ClientIdentity, retryElsewhere: Boolean) {
+    /** [lookup] is the network lookup to fall back on if the saved address does not answer; null on a retry. */
+    private suspend fun connectAt(id: ClientIdentity, lookup: Deferred<List<Pair<String, String>>>?) {
         try {
             Diagnostics.log("googletv", "connecting to ${device.host}:6466 with stored certificate")
             val s = RemoteSession(device.host, id)
@@ -111,6 +125,8 @@ class GoogleTvController(
                 }
             }
             _state.value = ConnectionState.Connected
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             // The TV drops the TLS handshake outright when it does not know our
             // certificate, which is how "needs pairing" presents itself.
@@ -118,18 +134,22 @@ class GoogleTvController(
             Diagnostics.log("googletv", "connect failed", e)
             val unreachable = e is java.net.NoRouteToHostException || e is java.net.ConnectException ||
                 e is java.net.SocketTimeoutException
-            if (unreachable && retryElsewhere) {
-                val host = runCatching { findHost(device) }.getOrNull()
+            if (unreachable && lookup != null) {
+                val onNetwork = lookup.await()
+                val wanted = device.mdnsName ?: device.name
+                Diagnostics.log("mdns", "looking for Google TV '$wanted'; on the network: ${onNetwork.joinToString { "'${it.first}' at ${it.second}" }.ifEmpty { "none" }}")
+                val host = (onNetwork.firstOrNull { it.first == wanted }
+                    ?: onNetwork.firstOrNull { it.first.equals(wanted, ignoreCase = true) })?.second
                 when {
                     host == null -> {
-                        Diagnostics.log("googletv", "no Google TV is advertising as '${device.mdnsName ?: device.name}'; checking which one accepts this pairing")
-                        val found = findByCertificate(id)
+                        Diagnostics.log("googletv", "no Google TV is advertising as '$wanted'; checking which one accepts this pairing")
+                        val found = findByCertificate(id, onNetwork)
                         if (found != null) {
                             val (name, newHost) = found
                             Diagnostics.log("googletv", "'${device.name}' is now '$name' at $newHost (it accepted this device's pairing); saving and reconnecting")
                             device = device.copy(host = newHost, mdnsName = name)
                             onMoved(device)
-                            return connectAt(id, retryElsewhere = false)
+                            return connectAt(id, lookup = null)
                         }
                         Diagnostics.log("googletv", "no Google TV on the network accepted this pairing; is '${device.name}' plugged in and on this Wi-Fi?")
                     }
@@ -138,7 +158,7 @@ class GoogleTvController(
                         Diagnostics.log("googletv", "'${device.name}' moved from ${device.host} to $host; reconnecting there")
                         device = device.copy(host = host)
                         onMoved(device)
-                        return connectAt(id, retryElsewhere = false)
+                        return connectAt(id, lookup = null)
                     }
                 }
             }
@@ -157,9 +177,9 @@ class GoogleTvController(
      * just failed) and return the one that starts a session. A TV paired with a different
      * certificate turns the handshake down.
      */
-    private suspend fun findByCertificate(id: ClientIdentity): Pair<String, String>? {
-        val candidates = runCatching { listAndroidTvs() }.getOrDefault(emptyList()).filter { it.second != device.host }
-        Diagnostics.log("googletv", "Google TVs on the network: ${candidates.joinToString { "'${it.first}' at ${it.second}" }.ifEmpty { "none" }}")
+    private suspend fun findByCertificate(id: ClientIdentity, onNetwork: List<Pair<String, String>>): Pair<String, String>? {
+        val candidates = onNetwork.filter { it.second != device.host }
+        if (candidates.isNotEmpty()) Diagnostics.log("googletv", "trying this pairing on: ${candidates.joinToString { "'${it.first}' at ${it.second}" }}")
         for ((name, host) in candidates) {
             val probe = RemoteSession(host, id)
             val accepted = runCatching { probe.connect(scope) }

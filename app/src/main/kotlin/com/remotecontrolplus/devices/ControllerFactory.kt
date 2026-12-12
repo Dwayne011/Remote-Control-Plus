@@ -30,7 +30,6 @@ class ControllerFactory(
         )
         DeviceType.GOOGLE_TV -> GoogleTvController(
             device, credential, scope,
-            findHost = { d -> nsd.findAndroidTv(d) },
             listAndroidTvs = { nsd.listAndroidTvs() },
             onMoved = onMoved,
         )

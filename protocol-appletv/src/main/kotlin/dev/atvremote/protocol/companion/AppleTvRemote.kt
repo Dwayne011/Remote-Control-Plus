@@ -152,8 +152,17 @@ class AppleTvRemote(
      * before it will accept input.
      */
     suspend fun connect() {
+        // Each step is timed, so a slow connection shows which step it waited on.
+        var mark = System.nanoTime()
+        fun step(name: String) {
+            val now = System.nanoTime()
+            Log.d { "connect step: $name took ${(now - mark) / 1_000_000}ms" }
+            mark = now
+        }
         client.connect()
+        step("socket")
         client.authenticate(credentials)
+        step("pair-verify")
 
         client.onEvent = { name, content ->
             when (name) {
@@ -170,10 +179,15 @@ class AppleTvRemote(
         }
 
         sendSystemInfo()
+        step("_systemInfo")
         touchStart()
+        step("_touchStart")
         sessionStart()
+        step("_sessionStart")
         tvRemoteSessionStart()
+        step("TVRCSessionStart")
         siriSessionStart()
+        step("Siri _sessionStart")
 
         startHeartbeat()
 
