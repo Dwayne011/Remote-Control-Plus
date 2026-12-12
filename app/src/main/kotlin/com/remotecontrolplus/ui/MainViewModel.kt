@@ -22,6 +22,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+sealed interface BackupState {
+    data object Idle : BackupState
+    data class Working(val words: String) : BackupState
+    data class Done(val message: String) : BackupState
+    data class Failed(val message: String) : BackupState
+}
+
 sealed interface PairingUiState {
     data object Idle : PairingUiState
     data object Starting : PairingUiState
@@ -225,6 +232,47 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         pairingController = null
         _pairing.value = PairingUiState.Idle
         if (!silent) _pairingDevice.value = null
+    }
+
+    // --------------------------------------------------------------- backup
+
+    private val backup = com.remotecontrolplus.data.Backup(repository, credentials)
+    private val _backupState = MutableStateFlow<BackupState>(BackupState.Idle)
+    val backupState: StateFlow<BackupState> = _backupState.asStateFlow()
+
+    fun clearBackupState() { _backupState.value = BackupState.Idle }
+
+    fun writeBackup(uri: android.net.Uri, password: CharArray) = viewModelScope.launch {
+        _backupState.value = BackupState.Working("Encrypting your TVs and pairings")
+        _backupState.value = runCatching {
+            val (bytes, summary) = withContext(Dispatchers.Default) { backup.write(password) }
+            _backupState.value = BackupState.Working("Saving the backup file")
+            withContext(Dispatchers.IO) {
+                app.contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) } ?: error("Could not open the file to write")
+            }
+            BackupState.Done("Backed up ${summary.tvs} TV(s) and ${summary.pairings} pairing(s). Keep the file and its password somewhere safe.")
+        }.getOrElse {
+            Diagnostics.log("backup", "backup failed", it)
+            BackupState.Failed(it.message ?: "The backup could not be made")
+        }
+        password.fill(' ')
+    }
+
+    fun restoreBackup(uri: android.net.Uri, password: CharArray) = viewModelScope.launch {
+        _backupState.value = BackupState.Working("Reading the backup file")
+        _backupState.value = runCatching {
+            val bytes = withContext(Dispatchers.IO) {
+                app.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: error("Could not open the file")
+            }
+            _backupState.value = BackupState.Working("Unlocking it with your password")
+            val summary = withContext(Dispatchers.Default) { backup.restore(bytes, password) }
+            remote.reconnect()
+            BackupState.Done("Restored ${summary.tvs} TV(s) and ${summary.pairings} pairing(s).")
+        }.getOrElse {
+            Diagnostics.log("backup", "restore failed: ${it.javaClass.simpleName}")
+            BackupState.Failed(it.message ?: "The backup could not be restored")
+        }
+        password.fill(' ')
     }
 
     override fun onCleared() {

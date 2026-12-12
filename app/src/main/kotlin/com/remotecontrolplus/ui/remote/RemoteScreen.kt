@@ -107,6 +107,7 @@ fun RemoteScreen(
 
     var switcherOpen by rememberSaveable { mutableStateOf(false) }
     var keyboardOpen by rememberSaveable { mutableStateOf(false) }
+    var backupAction by remember { mutableStateOf<BackupAction?>(null) }
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -303,8 +304,12 @@ fun RemoteScreen(
             onForget = { viewModel.forgetDevice(it) },
             onAdd = { switcherOpen = false; onAddDevice() },
             onDismiss = { switcherOpen = false },
+            onBackup = { switcherOpen = false; backupAction = BackupAction.BACKUP },
+            onRestore = { switcherOpen = false; backupAction = BackupAction.RESTORE },
         )
     }
+
+    BackupFlow(backupAction, viewModel) { backupAction = null }
 
     if (keyboardOpen) {
         KeyboardSheet(

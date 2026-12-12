@@ -43,6 +43,8 @@ class GoogleTvController(
     private val findHost: suspend (TvDevice) -> String? = { null },
     /** Called with the device at its new address, so it can be saved. */
     private val onMoved: (TvDevice) -> Unit = {},
+    /** Every Google TV on the network now, as (advertised name, address). */
+    private val listAndroidTvs: suspend () -> List<Pair<String, String>> = { emptyList() },
 ) : TvController, Pairable, VoiceCapable {
 
     @Volatile
@@ -119,7 +121,18 @@ class GoogleTvController(
             if (unreachable && retryElsewhere) {
                 val host = runCatching { findHost(device) }.getOrNull()
                 when {
-                    host == null -> Diagnostics.log("googletv", "'${device.name}' is not advertising on the network; is it plugged in and on this Wi-Fi?")
+                    host == null -> {
+                        Diagnostics.log("googletv", "no Google TV is advertising as '${device.mdnsName ?: device.name}'; checking which one accepts this pairing")
+                        val found = findByCertificate(id)
+                        if (found != null) {
+                            val (name, newHost) = found
+                            Diagnostics.log("googletv", "'${device.name}' is now '$name' at $newHost (it accepted this device's pairing); saving and reconnecting")
+                            device = device.copy(host = newHost, mdnsName = name)
+                            onMoved(device)
+                            return connectAt(id, retryElsewhere = false)
+                        }
+                        Diagnostics.log("googletv", "no Google TV on the network accepted this pairing; is '${device.name}' plugged in and on this Wi-Fi?")
+                    }
                     host == device.host -> Diagnostics.log("googletv", "'${device.name}' is still advertised at ${device.host}")
                     else -> {
                         Diagnostics.log("googletv", "'${device.name}' moved from ${device.host} to $host; reconnecting there")
@@ -135,6 +148,27 @@ class GoogleTvController(
                 ConnectionState.Error(message.ifEmpty { "Could not connect" })
             }
         }
+    }
+
+    /**
+     * Google TVs have no id that survives a change of address, and their advertised name can
+     * change. Each pairing has its own certificate, though, and only the TV it was paired with
+     * accepts it. So try it on each Google TV on the network (not the saved address, which has
+     * just failed) and return the one that starts a session. A TV paired with a different
+     * certificate turns the handshake down.
+     */
+    private suspend fun findByCertificate(id: ClientIdentity): Pair<String, String>? {
+        val candidates = runCatching { listAndroidTvs() }.getOrDefault(emptyList()).filter { it.second != device.host }
+        Diagnostics.log("googletv", "Google TVs on the network: ${candidates.joinToString { "'${it.first}' at ${it.second}" }.ifEmpty { "none" }}")
+        for ((name, host) in candidates) {
+            val probe = RemoteSession(host, id)
+            val accepted = runCatching { probe.connect(scope) }
+                .onFailure { Diagnostics.log("googletv", "  '$name' at $host did not accept it (${it.javaClass.simpleName})") }
+                .isSuccess
+            runCatching { probe.close() }
+            if (accepted) return name to host
+        }
+        return null
     }
 
     override fun disconnect() {

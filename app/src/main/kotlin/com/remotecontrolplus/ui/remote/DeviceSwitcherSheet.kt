@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Backup
+import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -48,6 +50,8 @@ fun DeviceSwitcherSheet(
     onForget: (String) -> Unit,
     onAdd: () -> Unit,
     onDismiss: () -> Unit,
+    onBackup: () -> Unit = {},
+    onRestore: () -> Unit = {},
 ) {
     val sheetState = rememberModalBottomSheetState()
     var confirmForget by remember { mutableStateOf<TvDevice?>(null) }
@@ -102,6 +106,22 @@ fun DeviceSwitcherSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { Haptics.click(); onAdd() },
+            )
+            ListItem(
+                headlineContent = { Text("Back up TVs and pairings") },
+                leadingContent = { Icon(Icons.Filled.Backup, contentDescription = null) },
+                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { Haptics.click(); onBackup() },
+            )
+            ListItem(
+                headlineContent = { Text("Restore from a backup") },
+                leadingContent = { Icon(Icons.Filled.Restore, contentDescription = null) },
+                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { Haptics.click(); onRestore() },
             )
             Spacer(Modifier.height(8.dp))
         }

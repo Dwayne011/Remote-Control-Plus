@@ -68,6 +68,22 @@ class DeviceRepository(
 
     suspend fun get(deviceId: String): TvDevice? = devices.first().firstOrNull { it.id == deviceId }
 
+    /** Everything a backup needs: the saved TVs, which is selected, and the pad mode. */
+    suspend fun snapshot(): Triple<List<TvDevice>, String?, String> {
+        val prefs = store.data.first()
+        return Triple(decode(prefs[devicesKey]), prefs[selectedKey], prefs[padModeKey] ?: "swipe")
+    }
+
+    /** Put back a backup: its TVs replace or join the saved ones (matched by id). */
+    suspend fun restore(restored: List<TvDevice>, selected: String?, padMode: String) {
+        store.edit { prefs ->
+            val ids = restored.map { it.id }.toSet()
+            prefs[devicesKey] = encode(decode(prefs[devicesKey]).filterNot { it.id in ids } + restored)
+            if (selected != null) prefs[selectedKey] = selected
+            prefs[padModeKey] = padMode
+        }
+    }
+
     private fun decode(raw: String?): List<TvDevice> =
         raw?.let { runCatching { json.decodeFromString(ListSerializer(TvDevice.serializer()), it) }.getOrNull() }
             ?: emptyList()

@@ -135,6 +135,19 @@ any device that does not answer at its saved address, the app searches the netwo
 its id, then its MAC address, then the name it advertises), saves the new address and reconnects,
 keeping the pairing. If it cannot be found, a network check of the saved address is logged.
 
+A Google TV that has been renamed as well as moved cannot be found by name. In that case the app
+tries the Google TVs it can see on the network with this phone's pairing certificate; the one that
+accepts it is the paired TV, so its new name and address are saved and the app reconnects.
+
+## Backup and restore
+
+From the device switcher: **Back up TVs and pairings** saves one file holding your TVs, their
+names, the selected TV, the pad mode and the pairings. It is encrypted with a password you choose
+(at least 6 characters; AES-256-GCM with a key derived by PBKDF2, 210,000 rounds). **Restore from
+a backup** reads such a file back; TVs in the backup replace saved TVs with the same id. Without
+the password the file cannot be opened, and it cannot be recovered if the password is lost.
+Not included: the Quick Settings tile and Android permissions, which belong to the phone.
+
 ## Diagnostics
 
 The bug icon in the title bar opens a log of everything the app did: discovery results from

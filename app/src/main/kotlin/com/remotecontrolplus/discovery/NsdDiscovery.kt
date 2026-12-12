@@ -157,6 +157,14 @@ class NsdDiscovery(context: Context) {
         resolved.host?.hostAddress
     }
 
+    /** Every Google TV advertising its remote service now, as (advertised name, address). */
+    suspend fun listAndroidTvs(timeoutMs: Long = 4000): List<Pair<String, String>> = withContext(Dispatchers.IO) {
+        browse(listOf(ANDROID_TV_SERVICE_TYPE), timeoutMs).mapNotNull { info ->
+            val host = withTimeoutOrNull(3000) { resolve(info) }?.host?.hostAddress ?: return@mapNotNull null
+            info.serviceName to host
+        }
+    }
+
     private fun toDevice(info: NsdServiceInfo, androidTvHosts: Set<String>): TvDevice? {
         val host = info.host?.hostAddress ?: return null
         val type = info.serviceType

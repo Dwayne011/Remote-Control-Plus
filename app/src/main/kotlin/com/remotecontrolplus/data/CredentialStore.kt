@@ -12,6 +12,9 @@ class CredentialStore(context: Context) {
         prefs.edit().putString(deviceId, SecureStore.encrypt(credential)).apply()
     }
 
+    /** Every stored key (device ids, plus extra keys such as an Apple TV's voice pairing). */
+    fun keys(): Set<String> = prefs.all.keys.toSet()
+
     fun remove(deviceId: String) {
         prefs.edit().remove(deviceId).apply()
     }
