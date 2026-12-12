@@ -11,3 +11,5 @@
 keystore.properties
 *.keystore
 *.jks
+*.apk
+*.apk.idsig
