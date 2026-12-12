@@ -28,13 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Swipe
-import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -48,7 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import com.remotecontrolplus.ui.theme.glass
+import com.remotecontrolplus.ui.theme.frost
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
@@ -66,19 +59,19 @@ fun PadModeToggle(mode: String, onChange: (String) -> Unit, modifier: Modifier =
         for ((value, label) in listOf("swipe" to "Swipe", "dpad" to "D-pad")) {
             val on = mode == value
             val fill by androidx.compose.animation.animateColorAsState(
-                if (on) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.07f),
+                if (on) MaterialTheme.colorScheme.primary else com.remotecontrolplus.ui.theme.Frost.current.tile,
                 com.remotecontrolplus.ui.theme.AtriumMotion.snappy(),
                 label = "pill",
             )
             val ink by androidx.compose.animation.animateColorAsState(
-                if (on) MaterialTheme.colorScheme.onPrimary else Color(0xFFD5D9DF),
+                if (on) MaterialTheme.colorScheme.onPrimary else com.remotecontrolplus.ui.theme.Frost.current.textTertiary,
                 com.remotecontrolplus.ui.theme.AtriumMotion.snappy(),
                 label = "pill text",
             )
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(CircleShape)
                     .background(fill)
                     .clickable { onChange(value) }
                     .padding(vertical = 9.dp),
@@ -205,20 +198,20 @@ fun TouchPad(
         // Google Home's D-pad: one big ring with chevrons, and a large inner disc for OK.
         Box(
             modifier = modifier
-                .glass(CircleShape),
+                .frost(CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             RepeatArrow(RemoteKey.UP, enabled, onKey, onRepeat, Modifier.align(Alignment.TopCenter).padding(top = 12.dp).size(64.dp)) {
-                Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "Up", tint = chevronTint, modifier = Modifier.size(32.dp))
+                Icon(com.remotecontrolplus.ui.theme.FrostIcons.ArrowUp, contentDescription = "Up", tint = chevronTint, modifier = Modifier.size(32.dp))
             }
             RepeatArrow(RemoteKey.DOWN, enabled, onKey, onRepeat, Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp).size(64.dp)) {
-                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Down", tint = chevronTint, modifier = Modifier.size(32.dp))
+                Icon(com.remotecontrolplus.ui.theme.FrostIcons.ArrowDown, contentDescription = "Down", tint = chevronTint, modifier = Modifier.size(32.dp))
             }
             RepeatArrow(RemoteKey.LEFT, enabled, onKey, onRepeat, Modifier.align(Alignment.CenterStart).padding(start = 12.dp).size(64.dp)) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Left", tint = chevronTint, modifier = Modifier.size(32.dp))
+                Icon(com.remotecontrolplus.ui.theme.FrostIcons.ArrowLeft, contentDescription = "Left", tint = chevronTint, modifier = Modifier.size(32.dp))
             }
             RepeatArrow(RemoteKey.RIGHT, enabled, onKey, onRepeat, Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).size(64.dp)) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Right", tint = chevronTint, modifier = Modifier.size(32.dp))
+                Icon(com.remotecontrolplus.ui.theme.FrostIcons.ArrowRight, contentDescription = "Right", tint = chevronTint, modifier = Modifier.size(32.dp))
             }
             Box(
                 modifier = Modifier
@@ -238,7 +231,7 @@ fun TouchPad(
         // Google Home's swipe surface: a plain rounded square with a dot in the middle.
         Box(
             modifier = modifier
-                .glass(RoundedCornerShape(28.dp))
+                .frost(com.remotecontrolplus.ui.theme.FrostShapes.card)
                 .then(gestureModifier),
             contentAlignment = Alignment.Center,
         ) {
@@ -260,8 +253,8 @@ fun TouchPad(
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 28.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    HintLine(Icons.Filled.Swipe, "Swipe to navigate, hold to keep moving")
-                    HintLine(Icons.Filled.TouchApp, "Tap to select, hold for long press")
+                    HintLine(com.remotecontrolplus.ui.theme.FrostIcons.Swipe, "Swipe to navigate, hold to keep moving")
+                    HintLine(com.remotecontrolplus.ui.theme.FrostIcons.Dpad, "Tap to select, hold for long press")
                 }
             }
         }

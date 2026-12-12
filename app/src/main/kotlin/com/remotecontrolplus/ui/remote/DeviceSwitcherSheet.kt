@@ -1,5 +1,15 @@
 package com.remotecontrolplus.ui.remote
 
+import com.remotecontrolplus.ui.theme.dialogPanel
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -7,13 +17,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Backup
-import androidx.compose.material.icons.filled.Restore
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -57,79 +60,54 @@ fun DeviceSwitcherSheet(
     var confirmForget by remember { mutableStateOf<TvDevice?>(null) }
     var renaming by remember { mutableStateOf<TvDevice?>(null) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        Column(Modifier.padding(bottom = 24.dp)) {
-            Text(
-                "Your TVs",
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-            )
-            devices.forEach { device ->
+    val frost = com.remotecontrolplus.ui.theme.Frost.current
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        shape = com.remotecontrolplus.ui.theme.FrostShapes.sheet,
+        containerColor = frost.sheet,
+    ) {
+        Column(Modifier.padding(horizontal = 12.dp).padding(bottom = 24.dp)) {
+            Overline("YOUR TVS")
+            devices.forEachIndexed { index, device ->
                 val selected = device.id == selectedId
-                ListItem(
-                    headlineContent = { Text(device.name, maxLines = 1) },
-                    supportingContent = { Text(device.type.label) },
-                    leadingContent = { Icon(device.type.icon(), contentDescription = null) },
-                    trailingContent = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = { Haptics.click(); renaming = device }) {
-                                Icon(Icons.Filled.Edit, contentDescription = "Rename ${device.name}")
-                            }
-                            if (selected) {
-                                Icon(
-                                    Icons.Filled.Check,
-                                    contentDescription = "Selected",
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.padding(horizontal = 12.dp),
-                                )
-                            } else {
-                                IconButton(onClick = { Haptics.click(); confirmForget = device }) {
-                                    Icon(Icons.Filled.DeleteOutline, contentDescription = "Forget ${device.name}")
-                                }
-                            }
+                if (index > 0 && !selected && devices[index - 1].id != selectedId) Hairline()
+                FrostRow(
+                    icon = device.type.icon(),
+                    title = device.name,
+                    caption = device.type.label,
+                    selected = selected,
+                    onClick = { onSelect(device.id) },
+                ) {
+                    IconButton(onClick = { Haptics.click(); renaming = device }) {
+                        Icon(com.remotecontrolplus.ui.theme.FrostIcons.Edit, contentDescription = "Rename ${device.name}", tint = frost.textMuted, modifier = Modifier.size(18.dp))
+                    }
+                    if (selected) {
+                        Box(
+                            Modifier.padding(horizontal = 16.dp).size(8.dp).clip(androidx.compose.foundation.shape.CircleShape).background(frost.accent)
+                                .semantics { contentDescription = "Selected" },
+                        )
+                    } else {
+                        IconButton(onClick = { Haptics.click(); confirmForget = device }) {
+                            Icon(com.remotecontrolplus.ui.theme.FrostIcons.Trash, contentDescription = "Forget ${device.name}", tint = frost.textMuted, modifier = Modifier.size(18.dp))
                         }
-                    },
-                    colors = ListItemDefaults.colors(
-                        containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer
-                        else MaterialTheme.colorScheme.surfaceContainerLow,
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onSelect(device.id) },
-                )
+                    }
+                }
             }
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            ListItem(
-                headlineContent = { Text("Add a TV") },
-                leadingContent = { Icon(Icons.Filled.Add, contentDescription = null) },
-                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { Haptics.click(); onAdd() },
-            )
-            ListItem(
-                headlineContent = { Text("Back up TVs and pairings") },
-                leadingContent = { Icon(Icons.Filled.Backup, contentDescription = null) },
-                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { Haptics.click(); onBackup() },
-            )
-            ListItem(
-                headlineContent = { Text("Restore from a backup") },
-                leadingContent = { Icon(Icons.Filled.Restore, contentDescription = null) },
-                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { Haptics.click(); onRestore() },
-            )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
+            Overline("MORE")
+            FrostRow(com.remotecontrolplus.ui.theme.FrostIcons.Plus, "Add a TV", null, false, { Haptics.click(); onAdd() }) { Chevron() }
+            Hairline()
+            FrostRow(com.remotecontrolplus.ui.theme.FrostIcons.Backup, "Back up TVs and pairings", null, false, { Haptics.click(); onBackup() }) { Chevron() }
+            Hairline()
+            FrostRow(com.remotecontrolplus.ui.theme.FrostIcons.Restore, "Restore from a backup", null, false, { Haptics.click(); onRestore() }) { Chevron() }
         }
     }
 
     renaming?.let { device ->
         var name by remember(device.id) { mutableStateOf(device.name) }
         AlertDialog(
+            modifier = androidx.compose.ui.Modifier.dialogPanel(),
             onDismissRequest = { renaming = null },
             title = { Text("Rename TV") },
             text = {
@@ -153,6 +131,7 @@ fun DeviceSwitcherSheet(
 
     confirmForget?.let { device ->
         AlertDialog(
+            modifier = androidx.compose.ui.Modifier.dialogPanel(),
             onDismissRequest = { confirmForget = null },
             title = { Text("Forget ${device.name}?") },
             text = { Text("Its pairing will be removed. You can find and pair it again later.") },
@@ -161,5 +140,60 @@ fun DeviceSwitcherSheet(
             },
             dismissButton = { TextButton(onClick = { confirmForget = null }) { Text("Cancel") } },
         )
+    }
+}
+
+@Composable
+private fun Overline(text: String) {
+    Text(
+        text,
+        style = com.remotecontrolplus.ui.theme.FrostType.overline,
+        color = com.remotecontrolplus.ui.theme.Frost.current.accent,
+        modifier = Modifier.padding(start = 10.dp, top = 4.dp, bottom = 6.dp),
+    )
+}
+
+@Composable
+private fun Hairline() {
+    Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp).height(1.dp).background(com.remotecontrolplus.ui.theme.Frost.current.divider))
+}
+
+@Composable
+private fun Chevron() {
+    Icon(
+        com.remotecontrolplus.ui.theme.FrostIcons.ChevronRight,
+        contentDescription = null,
+        tint = com.remotecontrolplus.ui.theme.Frost.current.textMuted,
+        modifier = Modifier.padding(end = 10.dp).size(16.dp),
+    )
+}
+
+/** The launcher's row: a 38 dp icon tile, title and caption, then trailing controls; the chosen one highlighted. */
+@Composable
+private fun FrostRow(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    caption: String?,
+    selected: Boolean,
+    onClick: () -> Unit,
+    trailing: @Composable () -> Unit,
+) {
+    val frost = com.remotecontrolplus.ui.theme.Frost.current
+    val shape = com.remotecontrolplus.ui.theme.FrostShapes.inner
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(shape)
+            .then(if (selected) Modifier.background(frost.selected).border(1.dp, frost.selectedBorder, shape) else Modifier)
+            .clickable(onClick = onClick).padding(start = 10.dp, top = 8.dp, bottom = 8.dp),
+    ) {
+        Box(Modifier.size(38.dp).clip(com.remotecontrolplus.ui.theme.FrostShapes.icon).background(frost.tile), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = if (selected) frost.accent else frost.textSecondary, modifier = Modifier.size(18.dp))
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(title, style = com.remotecontrolplus.ui.theme.FrostType.bodyStrong, color = frost.text, maxLines = 1)
+            if (caption != null) Text(caption, style = com.remotecontrolplus.ui.theme.FrostType.small, color = frost.textTertiary)
+        }
+        trailing()
     }
 }

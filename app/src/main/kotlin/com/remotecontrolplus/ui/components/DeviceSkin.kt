@@ -1,11 +1,5 @@
 package com.remotecontrolplus.ui.components
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
-import androidx.compose.material.icons.automirrored.filled.KeyboardReturn
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Tv
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.remotecontrolplus.core.DeviceType
 
@@ -23,7 +17,7 @@ data class DeviceSkin(
 )
 
 fun DeviceType.skin(): DeviceSkin = when (this) {
-    DeviceType.APPLE_TV -> DeviceSkin(Icons.AutoMirrored.Filled.ArrowBackIos, "Back", Icons.Filled.Tv, "TV", "Siri")
-    DeviceType.SAMSUNG -> DeviceSkin(Icons.AutoMirrored.Filled.KeyboardReturn, "Return", Icons.Filled.Home, "Home")
-    else -> DeviceSkin(Icons.AutoMirrored.Filled.ArrowBack, "Back", Icons.Filled.Home, "Home")
+    DeviceType.APPLE_TV -> DeviceSkin(com.remotecontrolplus.ui.theme.FrostIcons.ChevronLeft, "Back", com.remotecontrolplus.ui.theme.FrostIcons.Tv, "TV", "Siri")
+    DeviceType.SAMSUNG -> DeviceSkin(com.remotecontrolplus.ui.theme.FrostIcons.Return, "Return", com.remotecontrolplus.ui.theme.FrostIcons.Home, "Home")
+    else -> DeviceSkin(com.remotecontrolplus.ui.theme.FrostIcons.Back, "Back", com.remotecontrolplus.ui.theme.FrostIcons.Home, "Home")
 }

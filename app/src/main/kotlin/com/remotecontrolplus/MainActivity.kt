@@ -18,7 +18,7 @@ import com.remotecontrolplus.ui.MainViewModel
 import com.remotecontrolplus.ui.diagnostics.DiagnosticsScreen
 import com.remotecontrolplus.ui.discover.DiscoverScreen
 import com.remotecontrolplus.ui.remote.RemoteScreen
-import com.remotecontrolplus.ui.theme.RemoteControlPlusTheme
+import com.remotecontrolplus.ui.theme.AtriumRemoteTheme
 
 class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels()
@@ -41,8 +41,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
-            statusBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            statusBarStyle = androidx.activity.SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = androidx.activity.SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
         )
         // The lock-screen remote is a notification; Android 13+ needs the user's say-so.
         if (savedInstanceState == null && android.os.Build.VERSION.SDK_INT >= 33 &&
@@ -51,8 +51,8 @@ class MainActivity : ComponentActivity() {
             notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
         }
         setContent {
-            RemoteControlPlusTheme {
-                com.remotecontrolplus.ui.theme.GlassBackdrop { AppNavHost(viewModel) }
+            AtriumRemoteTheme {
+                com.remotecontrolplus.ui.theme.FrostBackdrop { AppNavHost(viewModel) }
             }
         }
     }

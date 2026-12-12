@@ -55,7 +55,7 @@ object Diagnostics {
     fun export(includeWire: Boolean = true): String {
         val fmt = SimpleDateFormat("HH:mm:ss.SSS", Locale.US)
         return buildString {
-            appendLine("Remote Control Plus diagnostics")
+            appendLine("Atrium Remote diagnostics · ${com.remotecontrolplus.BuildConfig.VERSION_NAME}")
             appendLine("Android ${android.os.Build.VERSION.RELEASE} · ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
             appendLine()
             for (e in _entries.value.filter { includeWire || !isWireDetail(it) }) {

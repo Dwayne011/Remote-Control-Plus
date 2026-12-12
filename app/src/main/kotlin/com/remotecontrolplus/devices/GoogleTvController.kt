@@ -273,7 +273,7 @@ class GoogleTvController(
         disconnect()
         _state.value = ConnectionState.Connecting
         val id = identity() ?: ClientIdentity.generate("remotecontrolplus")
-        val pairing = PairingSession(device.host, id, clientName = "Remote Control Plus")
+        val pairing = PairingSession(device.host, id, clientName = "Atrium Remote")
         Diagnostics.log("googletv", "pairing: opening ${device.host}:6467")
         try {
             pairing.start()

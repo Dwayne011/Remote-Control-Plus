@@ -1,4 +1,7 @@
-# Remote Control Plus
+# Atrium Remote
+
+Formerly Remote Control Plus. The package id is unchanged (com.remotecontrolplus), so it installs over
+earlier builds.
 
 An Android remote for the TVs in your house, in one app. Switch between them from the
 title bar; the same control layout works on every one.
@@ -39,10 +42,17 @@ debug APK on every push.
 
 ## Look
 
-The app uses the frosted style shared with At-a-Glance-Plus: a near-black base, soft blurred pools
-of the wallpaper's Material You colours, and translucent glass tiles with a thin light edge. It is
-always dark; accents follow the wallpaper. Sheets, dialogs and the Quick Settings pop-up use opaque
-dark surfaces so nothing shows through them.
+The Atrium "Frost" look, copied from Atrium Launcher's settings (pixel-launcher-plus,
+glance/.../ui/Frost.kt) into `ui/theme/Frost.kt` until the apps share a design library: drawn over
+the wallpaper under a veil, see-through cards (28 dp, 1 dp hairline), rows with 38 dp icon tiles,
+the launcher's switch, line icons on a 24-unit grid, and Google Sans where the phone has it.
+Colours are Material You's, light or dark with the phone. Sheets (34 dp top) and dialogs are almost
+solid so nothing shows through them. Dialogs rise in on the smooth spring and leave quickly
+(`Modifier.dialogPanel`).
+
+Pairings made from 0.10.0 introduce the app to Apple TV and Google TV as "Atrium Remote". Samsung
+and LG are still sent "Remote Control Plus", because they are sent it on every connection and a new
+name might make them ask to Allow again.
 
 ## Motion
 

@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -54,7 +52,7 @@ fun KeyboardSheet(
         }
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, shape = com.remotecontrolplus.ui.theme.FrostShapes.sheet, containerColor = com.remotecontrolplus.ui.theme.Frost.current.sheet) {
         Column(
             Modifier
                 .padding(horizontal = 24.dp)
@@ -86,7 +84,7 @@ fun KeyboardSheet(
                 )
                 Spacer(Modifier.width(12.dp))
                 Button(onClick = { send() }, enabled = text.isNotEmpty(), modifier = Modifier.height(56.dp)) {
-                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send")
+                    Icon(com.remotecontrolplus.ui.theme.FrostIcons.Send, contentDescription = "Send")
                 }
             }
             Spacer(Modifier.height(8.dp))

@@ -1,5 +1,6 @@
 package com.remotecontrolplus.ui.components
 
+import com.remotecontrolplus.ui.theme.dialogPanel
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,6 +40,7 @@ fun PairingDialog(
     var pin by rememberSaveable(device.id) { mutableStateOf("") }
 
     AlertDialog(
+        modifier = androidx.compose.ui.Modifier.dialogPanel(),
         onDismissRequest = onDismiss,
         icon = { Icon(device.type.icon(), contentDescription = null) },
         title = { Text("Pair with ${device.name}") },

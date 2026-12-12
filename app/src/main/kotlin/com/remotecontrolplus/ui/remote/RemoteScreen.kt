@@ -1,6 +1,6 @@
 package com.remotecontrolplus.ui.remote
 
-import androidx.compose.material.icons.filled.PowerSettingsNew
+import com.remotecontrolplus.ui.theme.dialogPanel
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
@@ -19,25 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Keyboard
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.SkipPrevious
-import androidx.compose.material.icons.filled.VolumeOff
-import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -48,7 +29,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import com.remotecontrolplus.ui.theme.arriving
-import com.remotecontrolplus.ui.theme.glass
+import com.remotecontrolplus.ui.theme.frost
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -117,7 +98,7 @@ fun RemoteScreen(
                 title = {
                     val device = selected
                     if (device == null) {
-                        Text("Remote Control Plus")
+                        Text("Atrium Remote", style = com.remotecontrolplus.ui.theme.FrostType.title)
                     } else {
                         // Name on top, "<type> · <state>" with a status dot underneath;
                         // the whole thing opens the switcher.
@@ -129,9 +110,9 @@ fun RemoteScreen(
                                 .padding(horizontal = 12.dp, vertical = 2.dp),
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(device.name, style = MaterialTheme.typography.titleLarge, maxLines = 1)
+                                Text(device.name, style = com.remotecontrolplus.ui.theme.FrostType.title, maxLines = 1)
                                 Icon(
-                                    Icons.Filled.KeyboardArrowDown,
+                                    com.remotecontrolplus.ui.theme.FrostIcons.ArrowDown,
                                     contentDescription = "Switch TV",
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(start = 4.dp).size(20.dp),
@@ -144,14 +125,14 @@ fun RemoteScreen(
                 actions = {
                     if (selected != null) {
                         IconButton(onClick = { Haptics.click(); viewModel.reconnect() }) {
-                            Icon(Icons.Filled.Refresh, contentDescription = "Reconnect")
+                            Icon(com.remotecontrolplus.ui.theme.FrostIcons.Refresh, contentDescription = "Reconnect")
                         }
                     }
                     IconButton(onClick = { Haptics.click(); onDiagnostics() }) {
-                        Icon(Icons.Filled.BugReport, contentDescription = "Diagnostics")
+                        Icon(com.remotecontrolplus.ui.theme.FrostIcons.Bug, contentDescription = "Diagnostics")
                     }
                     IconButton(onClick = { Haptics.click(); onAddDevice() }) {
-                        Icon(Icons.Filled.Add, contentDescription = "Add a TV")
+                        Icon(com.remotecontrolplus.ui.theme.FrostIcons.Plus, contentDescription = "Add a TV")
                     }
                 },
             )
@@ -189,7 +170,7 @@ fun RemoteScreen(
                         onClick = { viewModel.reconnect() },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Icon(Icons.Filled.Refresh, contentDescription = null)
+                        Icon(com.remotecontrolplus.ui.theme.FrostIcons.Refresh, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Text("Reconnect")
                     }
@@ -246,7 +227,7 @@ fun RemoteScreen(
                                 label = skin.assistantLabel,
                                 enabled = connected,
                                 listening = listening,
-                                shape = RoundedCornerShape(20.dp),
+                                shape = com.remotecontrolplus.ui.theme.FrostShapes.inner,
                                 modifier = Modifier.weight(1f).height(56.dp),
                             )
                         }
@@ -279,13 +260,13 @@ fun RemoteScreen(
                     FilledTonalButton(
                         onClick = { Haptics.click(); keyboardOpen = true },
                         enabled = connected,
-                        shape = RoundedCornerShape(16.dp),
+                        shape = com.remotecontrolplus.ui.theme.FrostShapes.inner,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp)
                             .arriving(6, device.id),
                     ) {
-                        Icon(Icons.Filled.Keyboard, contentDescription = null)
+                        Icon(com.remotecontrolplus.ui.theme.FrostIcons.Keyboard, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Text(if (textField.focused) "Keyboard · field focused on TV" else "Keyboard")
                     }
@@ -322,6 +303,7 @@ fun RemoteScreen(
 
     offerVoicePairing?.let { device ->
         androidx.compose.material3.AlertDialog(
+            modifier = androidx.compose.ui.Modifier.dialogPanel(),
             onDismissRequest = { offerVoicePairing = null },
             title = { Text("Set up Siri voice?") },
             text = {
@@ -372,7 +354,7 @@ private fun EmptyState(onAddDevice: () -> Unit, modifier: Modifier = Modifier) {
         )
         Spacer(Modifier.height(24.dp))
         Button(onClick = onAddDevice) {
-            Icon(Icons.Filled.Add, contentDescription = null)
+            Icon(com.remotecontrolplus.ui.theme.FrostIcons.Plus, contentDescription = null)
             Spacer(Modifier.width(8.dp))
             Text("Find TVs")
         }
@@ -425,8 +407,9 @@ private fun PillButton(icon: ImageVector, label: String, enabled: Boolean, modif
     FilledTonalButton(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(20.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, com.remotecontrolplus.ui.theme.GlassEdge),
+        shape = com.remotecontrolplus.ui.theme.FrostShapes.inner,
+        colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(containerColor = com.remotecontrolplus.ui.theme.Frost.current.fill),
+        border = androidx.compose.foundation.BorderStroke(1.dp, com.remotecontrolplus.ui.theme.Frost.current.border),
         modifier = modifier.height(56.dp),
     ) {
         Icon(icon, contentDescription = label)
@@ -461,15 +444,15 @@ private fun PowerRow(
  */
 @Composable
 private fun PowerSegment(label: String, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = com.remotecontrolplus.ui.theme.FrostShapes.inner
     val isOn = label == "On"
     val container = when {
         !enabled -> Color.Transparent
-        isOn -> com.remotecontrolplus.ui.theme.GlassUp.copy(alpha = 0.2f)
-        else -> com.remotecontrolplus.ui.theme.GlassFill
+        isOn -> com.remotecontrolplus.ui.theme.Frost.current.up.copy(alpha = 0.2f)
+        else -> com.remotecontrolplus.ui.theme.Frost.current.fill
     }
     val contentTarget = if (enabled) {
-        if (isOn) com.remotecontrolplus.ui.theme.GlassUp else MaterialTheme.colorScheme.onSurface
+        if (isOn) com.remotecontrolplus.ui.theme.Frost.current.up else MaterialTheme.colorScheme.onSurface
     } else {
         MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
     }
@@ -480,12 +463,12 @@ private fun PowerSegment(label: String, enabled: Boolean, modifier: Modifier, on
             .fillMaxHeight()
             .clip(shape)
             .background(containerAnimated)
-            .border(1.dp, if (enabled) com.remotecontrolplus.ui.theme.GlassEdge else MaterialTheme.colorScheme.outlineVariant, shape)
+            .border(1.dp, if (enabled) com.remotecontrolplus.ui.theme.Frost.current.border else MaterialTheme.colorScheme.outlineVariant, shape)
             .clickable(enabled = enabled, onClick = onClick),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Filled.PowerSettingsNew, contentDescription = null, tint = content, modifier = Modifier.size(20.dp))
+        Icon(com.remotecontrolplus.ui.theme.FrostIcons.Power, contentDescription = null, tint = content, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(8.dp))
         Text(label, color = content, style = MaterialTheme.typography.titleMedium)
     }
@@ -500,16 +483,16 @@ private fun MediaRow(keys: Set<RemoteKey>, enabled: Boolean, onKey: (RemoteKey) 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = { onKey(RemoteKey.PREVIOUS) }, enabled = enabled && RemoteKey.PREVIOUS in keys) {
-            Icon(Icons.Filled.SkipPrevious, contentDescription = "Previous")
+            Icon(com.remotecontrolplus.ui.theme.FrostIcons.Previous, contentDescription = "Previous")
         }
         FilledTonalIconButton(onClick = { onKey(RemoteKey.PLAY) }, enabled = enabled && RemoteKey.PLAY in keys, modifier = Modifier.size(60.dp)) {
-            Icon(Icons.Filled.PlayArrow, contentDescription = "Play")
+            Icon(com.remotecontrolplus.ui.theme.FrostIcons.Play, contentDescription = "Play")
         }
         FilledTonalIconButton(onClick = { onKey(RemoteKey.PAUSE) }, enabled = enabled && RemoteKey.PAUSE in keys, modifier = Modifier.size(60.dp)) {
-            Icon(Icons.Filled.Pause, contentDescription = "Pause")
+            Icon(com.remotecontrolplus.ui.theme.FrostIcons.Pause, contentDescription = "Pause")
         }
         IconButton(onClick = { onKey(RemoteKey.NEXT) }, enabled = enabled && RemoteKey.NEXT in keys) {
-            Icon(Icons.Filled.SkipNext, contentDescription = "Next")
+            Icon(com.remotecontrolplus.ui.theme.FrostIcons.Next, contentDescription = "Next")
         }
     }
 }
@@ -534,14 +517,14 @@ private fun VolumeRow(
             onClick = { onKey(RemoteKey.MUTE) },
             enabled = enabled && RemoteKey.MUTE in keys,
             modifier = Modifier.size(56.dp),
-        ) { Icon(Icons.Filled.VolumeOff, contentDescription = "Mute") }
+        ) { Icon(com.remotecontrolplus.ui.theme.FrostIcons.Mute, contentDescription = "Mute") }
 
         run {
             Row(
                 modifier = Modifier
                     .weight(1f)
                     .height(56.dp)
-                    .glass(RoundedCornerShape(20.dp)),
+                    .frost(com.remotecontrolplus.ui.theme.FrostShapes.inner),
             ) {
                 Box(
                     modifier = Modifier
@@ -549,7 +532,7 @@ private fun VolumeRow(
                         .fillMaxSize()
                         .clickable(enabled = enabled && RemoteKey.VOLUME_DOWN in keys) { onKey(RemoteKey.VOLUME_DOWN) },
                     contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Filled.Remove, contentDescription = "Volume down") }
+                ) { Icon(com.remotecontrolplus.ui.theme.FrostIcons.Minus, contentDescription = "Volume down") }
                 Box(Modifier.width(1.dp).fillMaxSize().background(MaterialTheme.colorScheme.outlineVariant))
                 Box(
                     modifier = Modifier
@@ -557,7 +540,7 @@ private fun VolumeRow(
                         .fillMaxSize()
                         .clickable(enabled = enabled && RemoteKey.VOLUME_UP in keys) { onKey(RemoteKey.VOLUME_UP) },
                     contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Filled.Add, contentDescription = "Volume up") }
+                ) { Icon(com.remotecontrolplus.ui.theme.FrostIcons.Plus, contentDescription = "Volume up") }
             }
         }
     }

@@ -15,18 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Keyboard
-import androidx.compose.material.icons.filled.OpenInFull
-import androidx.compose.material.icons.filled.PowerSettingsNew
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.VolumeOff
-import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -91,9 +79,9 @@ fun MiniRemote(remote: RemoteManager, onOpenFull: () -> Unit, onDismiss: () -> U
                     onDragEnd = { if (total > 100.dp.toPx()) onDismiss() },
                 )
             },
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        color = com.remotecontrolplus.ui.theme.GlassSheet,
-        border = androidx.compose.foundation.BorderStroke(1.dp, com.remotecontrolplus.ui.theme.GlassEdge),
+        shape = com.remotecontrolplus.ui.theme.FrostShapes.sheet,
+        color = com.remotecontrolplus.ui.theme.Frost.current.sheet,
+        border = androidx.compose.foundation.BorderStroke(1.dp, com.remotecontrolplus.ui.theme.Frost.current.border),
     ) {
         Column(
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp),
@@ -115,7 +103,7 @@ fun MiniRemote(remote: RemoteManager, onOpenFull: () -> Unit, onDismiss: () -> U
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                RoundButton(Icons.Filled.Close, "Close", enabled = true, size = 48.dp) { Haptics.click(); onDismiss() }
+                RoundButton(com.remotecontrolplus.ui.theme.FrostIcons.Close, "Close", enabled = true, size = 48.dp) { Haptics.click(); onDismiss() }
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     DeviceChip(
                         name = device?.name ?: "No TV",
@@ -138,7 +126,7 @@ fun MiniRemote(remote: RemoteManager, onOpenFull: () -> Unit, onDismiss: () -> U
                                 text = { Text(d.name) },
                                 leadingIcon = { Icon(d.type.icon(), contentDescription = null) },
                                 trailingIcon = if (d.id == device?.id) {
-                                    { Icon(Icons.Filled.Check, contentDescription = "Selected") }
+                                    { Icon(com.remotecontrolplus.ui.theme.FrostIcons.Check, contentDescription = "Selected") }
                                 } else {
                                     null
                                 },
@@ -153,7 +141,7 @@ fun MiniRemote(remote: RemoteManager, onOpenFull: () -> Unit, onDismiss: () -> U
                     (connected || (neededKey == RemoteKey.POWER_ON && device?.mac != null))
 
                 RoundButton(
-                    Icons.Filled.PowerSettingsNew,
+                    com.remotecontrolplus.ui.theme.FrostIcons.Power,
                     if (onTv) "Turn off" else "Turn on",
                     enabled = powerAvailable,
                     size = 48.dp,
@@ -192,10 +180,10 @@ fun MiniRemote(remote: RemoteManager, onOpenFull: () -> Unit, onDismiss: () -> U
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val skin = device?.type?.skin()
-                RoundButton(skin?.backIcon ?: Icons.Filled.Close, skin?.backLabel ?: "Back", connected && RemoteKey.BACK in caps.keys, 60.dp) {
+                RoundButton(skin?.backIcon ?: com.remotecontrolplus.ui.theme.FrostIcons.Close, skin?.backLabel ?: "Back", connected && RemoteKey.BACK in caps.keys, 60.dp) {
                     press(RemoteKey.BACK)
                 }
-                WideButton(skin?.homeIcon ?: Icons.Filled.Keyboard, skin?.homeLabel ?: "Home", connected && RemoteKey.HOME in caps.keys, Modifier.weight(1f).height(60.dp)) {
+                WideButton(skin?.homeIcon ?: com.remotecontrolplus.ui.theme.FrostIcons.Keyboard, skin?.homeLabel ?: "Home", connected && RemoteKey.HOME in caps.keys, Modifier.weight(1f).height(60.dp)) {
                     press(RemoteKey.HOME)
                 }
                 if (RemoteKey.ASSISTANT in caps.keys) {
@@ -209,7 +197,7 @@ fun MiniRemote(remote: RemoteManager, onOpenFull: () -> Unit, onDismiss: () -> U
                         modifier = Modifier.size(60.dp),
                     )
                 }
-                RoundButton(Icons.Filled.OpenInFull, "Open full remote", enabled = true, size = 60.dp) { Haptics.click(); onOpenFull() }
+                RoundButton(com.remotecontrolplus.ui.theme.FrostIcons.Expand, "Open full remote", enabled = true, size = 60.dp) { Haptics.click(); onOpenFull() }
             }
 
             // Mute · volume down · volume up
@@ -218,11 +206,11 @@ fun MiniRemote(remote: RemoteManager, onOpenFull: () -> Unit, onDismiss: () -> U
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                RoundButton(Icons.Filled.VolumeOff, "Mute", connected && RemoteKey.MUTE in caps.keys, 56.dp) { press(RemoteKey.MUTE) }
-                WideButton(Icons.Filled.Remove, "Volume down", connected && RemoteKey.VOLUME_DOWN in caps.keys, Modifier.weight(1f).height(56.dp)) {
+                RoundButton(com.remotecontrolplus.ui.theme.FrostIcons.Mute, "Mute", connected && RemoteKey.MUTE in caps.keys, 56.dp) { press(RemoteKey.MUTE) }
+                WideButton(com.remotecontrolplus.ui.theme.FrostIcons.Minus, "Volume down", connected && RemoteKey.VOLUME_DOWN in caps.keys, Modifier.weight(1f).height(56.dp)) {
                     press(RemoteKey.VOLUME_DOWN)
                 }
-                WideButton(Icons.Filled.Add, "Volume up", connected && RemoteKey.VOLUME_UP in caps.keys, Modifier.weight(1f).height(56.dp)) {
+                WideButton(com.remotecontrolplus.ui.theme.FrostIcons.Plus, "Volume up", connected && RemoteKey.VOLUME_UP in caps.keys, Modifier.weight(1f).height(56.dp)) {
                     press(RemoteKey.VOLUME_UP)
                 }
             }
@@ -255,7 +243,7 @@ private fun DeviceChip(name: String, icon: ImageVector?, connected: Boolean, sta
         }
         Spacer(Modifier.width(6.dp))
         Box(Modifier.width(1.dp).height(24.dp).background(content.copy(alpha = 0.25f)))
-        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Switch TV", tint = content)
+        Icon(com.remotecontrolplus.ui.theme.FrostIcons.ArrowDown, contentDescription = "Switch TV", tint = content)
     }
 }
 

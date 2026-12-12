@@ -39,6 +39,7 @@ import okhttp3.WebSocketListener
 class SamsungController(
     override val device: TvDevice,
     private val token: String?,
+    // Kept as the old name: the TV is sent it on every connection, and a new name could make it ask to Allow again.
     private val appName: String = "Remote Control Plus",
 ) : TvController, Pairable {
 

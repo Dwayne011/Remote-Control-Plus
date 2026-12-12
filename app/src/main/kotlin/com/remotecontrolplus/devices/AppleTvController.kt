@@ -436,7 +436,7 @@ class AppleTvController(
         Diagnostics.log("siri-voice", "voice pairing: opening AirPlay on ${device.host}:7000")
         connection.connect()
         val pairing = try {
-            AirPlayAuth.startPairing(connection, "Remote Control Plus")
+            AirPlayAuth.startPairing(connection, "Atrium Remote")
         } catch (e: Exception) {
             connection.close()
             Diagnostics.log("siri-voice", "voice pairing could not start", e)
@@ -512,7 +512,7 @@ class AppleTvController(
         val session = try {
             client.connect()
             Diagnostics.log("appletv", "pairing: TCP connected, sending pair-setup M1")
-            client.startPairing(deviceName = "Remote Control Plus").also {
+            client.startPairing(deviceName = "Atrium Remote").also {
                 Diagnostics.log("appletv", "pairing: M2 received, the Apple TV should now show a code")
             }
         } catch (e: Exception) {

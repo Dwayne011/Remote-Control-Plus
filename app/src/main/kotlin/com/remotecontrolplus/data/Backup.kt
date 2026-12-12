@@ -33,7 +33,7 @@ class Backup(private val repository: DeviceRepository, private val credentials: 
     )
 
     class WrongPassword : Exception("That password does not open this backup")
-    class NotABackup : Exception("This file is not a Remote Control Plus backup")
+    class NotABackup : Exception("This file is not an Atrium Remote backup")
 
     /** What a backup held or restored, for the message and the log. */
     data class Summary(val tvs: Int, val pairings: Int)

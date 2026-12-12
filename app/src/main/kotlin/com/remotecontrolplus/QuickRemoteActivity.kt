@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.remotecontrolplus.core.Diagnostics
 import com.remotecontrolplus.ui.mini.MiniRemote
-import com.remotecontrolplus.ui.theme.RemoteControlPlusTheme
+import com.remotecontrolplus.ui.theme.AtriumRemoteTheme
 
 /**
  * The pop-up remote launched from the Quick Settings tile: a translucent
@@ -44,7 +44,7 @@ class QuickRemoteActivity : ComponentActivity() {
         }
 
         setContent {
-            RemoteControlPlusTheme {
+            AtriumRemoteTheme {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()

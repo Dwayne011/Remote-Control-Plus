@@ -7,8 +7,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -81,6 +79,6 @@ fun AssistantButton(
             },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(Icons.Filled.Mic, contentDescription = if (listening) "Listening" else "Hold to talk to $label", tint = content)
+        Icon(com.remotecontrolplus.ui.theme.FrostIcons.Mic, contentDescription = if (listening) "Listening" else "Hold to talk to $label", tint = content)
     }
 }

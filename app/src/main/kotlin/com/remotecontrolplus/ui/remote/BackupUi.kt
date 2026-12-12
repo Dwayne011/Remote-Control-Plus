@@ -1,5 +1,6 @@
 package com.remotecontrolplus.ui.remote
 
+import com.remotecontrolplus.ui.theme.dialogPanel
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -59,7 +60,7 @@ fun BackupFlow(action: BackupAction?, viewModel: MainViewModel, onFinished: () -
         ) { pw ->
             password = pw
             val stamp = SimpleDateFormat("yyyy-MM-dd", Locale.UK).format(Date())
-            saveTo.launch("remote-control-plus-backup-$stamp.rcpbackup")
+            saveTo.launch("atrium-remote-backup-$stamp.rcpbackup")
         }
         action == BackupAction.RESTORE && restoreUri == null -> {
             androidx.compose.runtime.LaunchedEffect(action) { openFrom.launch(arrayOf("*/*")) }
@@ -81,6 +82,7 @@ private fun PasswordDialog(title: String, text: String, confirm: Boolean, onCanc
     val mismatch = confirm && second.isNotEmpty() && second != first
     val ready = !tooShort && (!confirm || second == first)
     AlertDialog(
+        modifier = androidx.compose.ui.Modifier.dialogPanel(),
         onDismissRequest = onCancel,
         title = { Text(title) },
         text = {
@@ -117,6 +119,7 @@ private fun PasswordDialog(title: String, text: String, confirm: Boolean, onCanc
 @Composable
 private fun BackupStatusDialog(state: BackupState, onClose: () -> Unit) {
     AlertDialog(
+        modifier = androidx.compose.ui.Modifier.dialogPanel(),
         onDismissRequest = { if (state !is BackupState.Working) onClose() },
         title = {
             Text(

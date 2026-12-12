@@ -129,7 +129,7 @@ fun Modifier.poppingIn(): Modifier = composed {
  * 1.4 s. Runs on the screen's frame clock, so it keeps moving with animations turned off.
  */
 @Composable
-fun MovingBar(modifier: Modifier = Modifier, fraction: Float? = null, height: Dp = 4.dp, colour: Color = MaterialTheme.colorScheme.primary, track: Color = GlassFillStrong) {
+fun MovingBar(modifier: Modifier = Modifier, fraction: Float? = null, height: Dp = 4.dp, colour: Color = MaterialTheme.colorScheme.primary, track: Color = Frost.current.tile) {
     var phase by remember { mutableFloatStateOf(0f) }
     if (fraction == null) LaunchedEffect(Unit) {
         val start = withFrameNanos { it }
@@ -160,4 +160,17 @@ fun WorkingLine(words: String, modifier: Modifier = Modifier, fraction: Float? =
         MovingBar(fraction = fraction)
         Swap(words) { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
+}
+
+/**
+ * A dialog's panel (Atrium spec, as the launcher's Modifier.dialogPanel): it rises in like any
+ * panel ([entering]), and its window leaves the way it came, down and fading quickly, in place of
+ * Android's own dialog fade.
+ */
+fun Modifier.dialogPanel(): Modifier = composed {
+    val view = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.SideEffect {
+        runCatching { (view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.setWindowAnimations(com.remotecontrolplus.R.style.Animation_Atrium_Dialog) }
+    }
+    entering()
 }

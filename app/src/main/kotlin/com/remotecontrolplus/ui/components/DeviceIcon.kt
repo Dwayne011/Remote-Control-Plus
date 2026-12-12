@@ -1,20 +1,13 @@
 package com.remotecontrolplus.ui.components
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Cast
-import androidx.compose.material.icons.filled.ConnectedTv
-import androidx.compose.material.icons.filled.LiveTv
-import androidx.compose.material.icons.filled.Tv
-import androidx.compose.material.icons.outlined.SmartDisplay
-import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.remotecontrolplus.core.DeviceType
 
 fun DeviceType.icon(): ImageVector = when (this) {
-    DeviceType.SAMSUNG -> Icons.Filled.Tv
-    DeviceType.LG -> Icons.Outlined.Tv
-    DeviceType.ROKU -> Icons.Filled.LiveTv
-    DeviceType.APPLE_TV -> Icons.Filled.ConnectedTv
-    DeviceType.GOOGLE_TV -> Icons.Outlined.SmartDisplay
-    DeviceType.CHROMECAST -> Icons.Filled.Cast
+    DeviceType.SAMSUNG -> com.remotecontrolplus.ui.theme.FrostIcons.Tv
+    DeviceType.LG -> com.remotecontrolplus.ui.theme.FrostIcons.Tv
+    DeviceType.ROKU -> com.remotecontrolplus.ui.theme.FrostIcons.Tv
+    DeviceType.APPLE_TV -> com.remotecontrolplus.ui.theme.FrostIcons.Tv
+    DeviceType.GOOGLE_TV -> com.remotecontrolplus.ui.theme.FrostIcons.Tv
+    DeviceType.CHROMECAST -> com.remotecontrolplus.ui.theme.FrostIcons.Cast
 }

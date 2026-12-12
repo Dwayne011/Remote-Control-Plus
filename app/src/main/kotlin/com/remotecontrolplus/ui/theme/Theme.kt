@@ -1,65 +1,77 @@
 package com.remotecontrolplus.ui.theme
 
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-
-// Fallback accents (Material Theme Builder, seed #4F6D7A) where the wallpaper palette is unavailable.
-private val FallbackColors = darkColorScheme(
-    primary = Color(0xFFA3CDDA),
-    secondary = Color(0xFFB2CBD3),
-    tertiary = Color(0xFFC3C3EB),
-    inversePrimary = Color(0xFF3B6470),
-)
+import androidx.compose.ui.unit.dp
 
 /**
- * The frosted theme: always dark. Accents come from the wallpaper (Material
- * You); surfaces are the glass palette. Tonal buttons use the translucent
- * glass fill; anything that floats over other content (sheets, dialogs, menus)
- * gets an opaque dark surface so what is behind does not show through.
+ * Atrium Remote's theme: the Frost look (see Frost.kt), light or dark with the phone, with
+ * Material You's colours from the wallpaper. Material's own components (dialogs, sheets,
+ * buttons, fields) are given the same colours, type and corners, so they match the cards.
  */
 @Composable
-fun RemoteControlPlusTheme(content: @Composable () -> Unit) {
+fun AtriumRemoteTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
-    val wallpaper = remember { runCatching { dynamicDarkColorScheme(context) }.getOrElse { FallbackColors } }
-    val scheme = darkColorScheme(
-        primary = wallpaper.primary,
-        onPrimary = Color(0xFF0B1530),
-        primaryContainer = wallpaper.primary.copy(alpha = 0.24f),
-        onPrimaryContainer = GlassText,
-        inversePrimary = wallpaper.inversePrimary,
-        secondary = wallpaper.secondary,
-        onSecondary = Color(0xFF0B1530),
-        secondaryContainer = GlassFill,
-        onSecondaryContainer = GlassText,
-        tertiary = wallpaper.tertiary,
-        onTertiary = Color(0xFF0B1530),
-        tertiaryContainer = GlassFillStrong,
-        onTertiaryContainer = GlassText,
-        background = GlassBase,
-        onBackground = GlassText,
-        surface = GlassBase,
-        onSurface = GlassText,
-        surfaceVariant = GlassFillStrong,
-        onSurfaceVariant = GlassSub,
-        surfaceContainerLowest = GlassBase,
-        surfaceContainerLow = GlassSheet,
-        surfaceContainer = GlassSheet,
-        surfaceContainerHigh = GlassDialog,
-        surfaceContainerHighest = GlassFillStrong,
-        inverseSurface = Color(0xFFE3E6EE),
-        inverseOnSurface = Color(0xFF141925),
-        outline = Color(0x40FFFFFF),
-        outlineVariant = Color(0x24FFFFFF),
-        error = GlassDown,
-        onError = Color(0xFF3B0A06),
-        errorContainer = GlassDown.copy(alpha = 0.22f),
-        onErrorContainer = GlassDown,
-        scrim = Color(0xFF000000),
+    val dark = isSystemInDarkTheme()
+    val frost = frostColors(dark)
+    SideEffect { Frost.colors = frost }
+    if (Frost.colors == null) Frost.colors = frost
+    val base = if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    val scheme = base.copy(
+        primary = frost.accent,
+        onPrimary = frost.onAccent,
+        primaryContainer = frost.selected,
+        onPrimaryContainer = frost.accent,
+        secondaryContainer = frost.tile,
+        onSecondaryContainer = frost.text,
+        tertiaryContainer = frost.tile,
+        onTertiaryContainer = frost.text,
+        background = Color.Transparent,
+        onBackground = frost.text,
+        surface = frost.sheet,
+        onSurface = frost.text,
+        surfaceVariant = frost.tile,
+        onSurfaceVariant = frost.textTertiary,
+        surfaceContainerLowest = frost.sheet,
+        surfaceContainerLow = frost.sheet,
+        surfaceContainer = frost.sheet,
+        surfaceContainerHigh = frost.sheet,
+        surfaceContainerHighest = frost.tile,
+        outline = frost.textMuted,
+        outlineVariant = frost.border,
+        error = frost.down,
     )
-    MaterialTheme(colorScheme = scheme, typography = Typography, content = content)
+    val type = androidx.compose.material3.Typography(
+        displaySmall = FrostType.display,
+        headlineSmall = FrostType.titleLg,
+        titleLarge = FrostType.title,
+        titleMedium = FrostType.titleSm,
+        titleSmall = FrostType.bodyStrong,
+        bodyLarge = FrostType.input,
+        bodyMedium = FrostType.body,
+        bodySmall = FrostType.small,
+        labelLarge = FrostType.label,
+        labelMedium = FrostType.caption,
+        labelSmall = FrostType.small,
+    )
+    val shapes = Shapes(
+        extraSmall = RoundedCornerShape(12.dp),
+        small = RoundedCornerShape(12.dp),
+        medium = RoundedCornerShape(18.dp),
+        large = RoundedCornerShape(18.dp),
+        extraLarge = RoundedCornerShape(28.dp),
+    )
+    MaterialTheme(colorScheme = scheme, typography = type, shapes = shapes) {
+        CompositionLocalProvider(LocalContentColor provides frost.text, content = content)
+    }
 }

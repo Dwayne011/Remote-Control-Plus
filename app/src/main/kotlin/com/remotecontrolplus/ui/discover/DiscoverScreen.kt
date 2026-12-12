@@ -1,5 +1,6 @@
 package com.remotecontrolplus.ui.discover
 
+import com.remotecontrolplus.ui.theme.frost
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -9,10 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -58,15 +55,15 @@ fun DiscoverScreen(
                     containerColor = androidx.compose.ui.graphics.Color.Transparent,
                     scrolledContainerColor = androidx.compose.ui.graphics.Color.Transparent,
                 ),
-                title = { Text("Find TVs") },
+                title = { Text("Find TVs", style = com.remotecontrolplus.ui.theme.FrostType.title) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(com.remotecontrolplus.ui.theme.FrostIcons.Back, contentDescription = "Back")
                     }
                 },
                 actions = {
                     IconButton(onClick = { viewModel.startScan() }, enabled = !scanning) {
-                        Icon(Icons.Filled.Refresh, contentDescription = "Scan again")
+                        Icon(com.remotecontrolplus.ui.theme.FrostIcons.Refresh, contentDescription = "Scan again")
                     }
                 },
             )
@@ -97,7 +94,10 @@ fun DiscoverScreen(
                     FilledTonalButton(onClick = { viewModel.startScan() }) { Text("Scan again") }
                 }
             }
-            LazyColumn {
+            if (discovered.isNotEmpty()) LazyColumn(
+                Modifier.padding(horizontal = 14.dp).frost(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 10.dp),
+            ) {
                 items(discovered, key = { it.id }) { device ->
                     val alreadySaved = saved.any { it.id == device.id }
                     ListItem(
@@ -114,7 +114,7 @@ fun DiscoverScreen(
                         leadingContent = { Icon(device.type.icon(), contentDescription = null) },
                         trailingContent = {
                             if (alreadySaved) {
-                                Icon(Icons.Filled.Check, contentDescription = "Already added", tint = MaterialTheme.colorScheme.primary)
+                                Icon(com.remotecontrolplus.ui.theme.FrostIcons.Check, contentDescription = "Already added", tint = MaterialTheme.colorScheme.primary)
                             } else {
                                 FilledTonalButton(onClick = { viewModel.addDevice(device) }) { Text("Add") }
                             }

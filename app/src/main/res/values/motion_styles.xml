@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A dialog's window: the panel inside rises in on the shared spring (Modifier.dialogPanel), so the window itself only leaves. -->
+    <style name="Animation.Atrium.Dialog" parent="@android:style/Animation">
+        <item name="android:windowEnterAnimation">@null</item>
+        <item name="android:windowExitAnimation">@anim/dialog_leave</item>
+    </style>
+</resources>

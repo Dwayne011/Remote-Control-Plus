@@ -44,6 +44,7 @@ import java.util.concurrent.atomic.AtomicInteger
 class LgController(
     override val device: TvDevice,
     private val clientKey: String?,
+    // Kept as the old name: the TV is sent it on every connection, and a new name could make it ask to Allow again.
     private val appName: String = "Remote Control Plus",
 ) : TvController, Pairable {
 
