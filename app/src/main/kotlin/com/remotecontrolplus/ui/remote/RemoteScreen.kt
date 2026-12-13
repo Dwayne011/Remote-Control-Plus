@@ -180,7 +180,7 @@ fun RemoteScreen(
                         Spacer(Modifier.width(8.dp))
                         Text("Reconnect")
                     }
-                    // Connected: the swipe / D-pad choice sits in the pad's corner instead.
+                    // Connected: the swipe / D-pad choice sits above the pad, on the right.
                     else -> Unit
                 } }
 
@@ -192,7 +192,12 @@ fun RemoteScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     if (caps.keys.any { it in Capabilities.NAVIGATION }) {
-                        // Swipe and D-pad swap in place; the choice between them sits in the pad's top corner.
+                        // Swipe and D-pad swap in place. The choice between them sits at the top right of
+                        // the pad area, on its own line, so the pad never runs underneath it.
+                        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        PadModeChip(padMode, viewModel::setPadMode, Modifier.align(Alignment.End))
+                        Spacer(Modifier.height(8.dp))
+                        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         Box(Modifier.aspectRatio(1f)) {
                         com.remotecontrolplus.ui.theme.Swap(padMode, Modifier.fillMaxSize()) { mode ->
                         TouchPad(
@@ -205,7 +210,8 @@ fun RemoteScreen(
                             modifier = Modifier.fillMaxSize(),
                         )
                         }
-                        PadModeChip(padMode, viewModel::setPadMode, Modifier.align(Alignment.TopEnd).padding(10.dp))
+                        }
+                        }
                         }
                     } else {
                         Icon(

@@ -68,7 +68,7 @@ and the Quick Settings tile are drawn by the system and cannot be animated by th
 ## Layout
 
 The remote follows the Google Home TV remote: a large touch pad (Swipe mode flicks to move and
-taps to select; D-pad mode has buttons, chosen in the pad's top corner), Back, Home and the
+taps to select; D-pad mode has buttons, chosen at the top right above the pad), Back, Home and the
 assistant as labelled pills, one strip with a round power button and previous / play-pause / next,
 mute with volume down and up, and a Keyboard row. Power sends Off when the TV is known to be on
 and On otherwise; play/pause alternates, as TVs do not report whether something is playing.
