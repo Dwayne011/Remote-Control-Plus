@@ -156,7 +156,7 @@ accepts it is the paired TV, so its new name and address are saved and the app r
 From the device switcher: **Back up TVs and pairings** saves one file holding your TVs, their
 names, the selected TV, the pad mode and the pairings. It is encrypted with a password you choose
 (at least 6 characters; AES-256-GCM with a key derived by PBKDF2, 210,000 rounds). **Restore from
-a backup** reads such a file back; TVs in the backup replace saved TVs with the same id. Without
+a backup** (in the switcher, or on the first screen before any TV is added) reads such a file back; TVs in the backup replace saved TVs with the same id. Without
 the password the file cannot be opened, and it cannot be recovered if the password is lost.
 Not included: the Quick Settings tile and Android permissions, which belong to the phone.
 

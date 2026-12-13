@@ -140,7 +140,14 @@ fun RemoteScreen(
     ) { padding ->
         val device = selected
         if (device == null) {
-            EmptyState(onAddDevice, Modifier.padding(padding))
+            EmptyState(
+                onAddDevice = onAddDevice,
+                onRestore = {
+                    com.remotecontrolplus.core.Diagnostics.log("backup", "restore started from the no-TVs screen")
+                    backupAction = BackupAction.RESTORE
+                },
+                modifier = Modifier.padding(padding),
+            )
         } else {
             val caps = capabilities ?: Capabilities(emptySet(), false)
             val connected = connection is ConnectionState.Connected
@@ -186,7 +193,7 @@ fun RemoteScreen(
                 ) {
                     if (caps.keys.any { it in Capabilities.NAVIGATION }) {
                         // Swipe and D-pad swap in place; the choice between them sits in the pad's top corner.
-                        Box(Modifier.fillMaxHeight().aspectRatio(1f, matchHeightConstraintsFirst = true)) {
+                        Box(Modifier.aspectRatio(1f)) {
                         com.remotecontrolplus.ui.theme.Swap(padMode, Modifier.fillMaxSize()) { mode ->
                         TouchPad(
                             mode = mode,
@@ -335,7 +342,7 @@ fun RemoteScreen(
 }
 
 @Composable
-private fun EmptyState(onAddDevice: () -> Unit, modifier: Modifier = Modifier) {
+private fun EmptyState(onAddDevice: () -> Unit, onRestore: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -356,6 +363,12 @@ private fun EmptyState(onAddDevice: () -> Unit, modifier: Modifier = Modifier) {
             Icon(com.remotecontrolplus.ui.theme.FrostIcons.Plus, contentDescription = null)
             Spacer(Modifier.width(8.dp))
             Text("Find TVs")
+        }
+        Spacer(Modifier.height(8.dp))
+        androidx.compose.material3.TextButton(onClick = { Haptics.click(); onRestore() }) {
+            Icon(com.remotecontrolplus.ui.theme.FrostIcons.Restore, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text("Restore from a backup")
         }
     }
 }
