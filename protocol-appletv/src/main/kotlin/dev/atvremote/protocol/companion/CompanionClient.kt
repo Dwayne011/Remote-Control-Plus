@@ -137,8 +137,10 @@ class CompanionClient(
                         runCatching { connection.send(FrameType.E_OPACK, Opack.pack(response)) }
                     }
                     MSG_RESPONSE -> {
-                        val id = (map["_x"] as? Long)?.toInt() ?: return
-                        pending.remove(id)?.complete(map)
+                        val id = (map["_x"] as? Long)?.toInt()
+                        val waiter = id?.let { pending.remove(it) }
+                        if (waiter == null) Log.d { "reply matches no waiting request (_x=${map["_x"]}): $map" }
+                        else waiter.complete(map)
                     }
                 }
             }

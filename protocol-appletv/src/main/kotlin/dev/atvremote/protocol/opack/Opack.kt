@@ -169,6 +169,9 @@ object Opack {
                 }
                 // Absolute time: surfaced as a raw little-endian integer.
                 tag == 0x06 -> leInt(8)
+                // 0x07 sits just below 0x08 (= 0) and is read here as -1. Assumed, not from
+                // Apple documentation; an Apple TV sent it as a reply's _x in Dec 2026.
+                tag == 0x07 -> { addToObjects = false; -1L }
                 tag in 0x08..0x2F -> { addToObjects = false; (tag - 8).toLong() }
                 tag == 0x35 -> ByteBuffer.wrap(take(4)).order(ByteOrder.LITTLE_ENDIAN).float
                 tag == 0x36 -> ByteBuffer.wrap(take(8)).order(ByteOrder.LITTLE_ENDIAN).double

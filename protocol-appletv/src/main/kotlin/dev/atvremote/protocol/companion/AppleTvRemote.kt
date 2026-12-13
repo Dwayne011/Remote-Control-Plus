@@ -333,13 +333,26 @@ class AppleTvRemote(
 
     /** Press and release a button. */
     suspend fun press(button: Button, holdMs: Long = 0) {
-        hid(button, down = true)
-        if (holdMs > 0) delay(holdMs)
+        try {
+            hid(button, down = true)
+            if (holdMs > 0) delay(holdMs)
+        } catch (e: Throwable) {
+            // The press went out but did not complete (no usable reply, or cancelled). Always
+            // let go, or the Apple TV keeps the button held and keeps moving.
+            Log.d { "button $button press did not complete ($e); sending the release anyway" }
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                runCatching { hid(button, down = false) }
+                    .onFailure { Log.d { "button $button release also failed: $it" } }
+            }
+            throw e
+        }
         hid(button, down = false)
     }
 
     private suspend fun hid(button: Button, down: Boolean) {
-        client.request("_hidC", mapOf("_hBtS" to if (down) 1 else 2, "_hidC" to button.code))
+        // The Apple TV answers a button in about 10 ms; waiting longer only holds up the presses
+        // queued behind this one.
+        client.request("_hidC", mapOf("_hBtS" to if (down) 1 else 2, "_hidC" to button.code), timeoutMs = HID_TIMEOUT_MS)
     }
 
     suspend fun up() = press(Button.UP)
@@ -570,5 +583,6 @@ class AppleTvRemote(
     private companion object {
         const val STEP_MS = 16L
         const val HEARTBEAT_INTERVAL_MS = 30_000L
+        const val HID_TIMEOUT_MS = 3_000L
     }
 }
