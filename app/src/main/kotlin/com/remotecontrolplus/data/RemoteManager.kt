@@ -286,6 +286,21 @@ class RemoteManager(
         queue.trySend(Queued(true) { if (powerState.value == false) RemoteKey.POWER_ON else RemoteKey.POWER_OFF })
     }
 
+    /** The app's one play/pause button: alternates, sharing the notification's guess. */
+    fun pressPlayPause(keys: Set<RemoteKey>) {
+        val key = when {
+            RemoteKey.PLAY !in keys -> RemoteKey.PAUSE
+            RemoteKey.PAUSE !in keys -> RemoteKey.PLAY
+            else -> { assumedPlaying = !assumedPlaying; if (assumedPlaying) RemoteKey.PLAY else RemoteKey.PAUSE }
+        }
+        Diagnostics.log(
+            "app",
+            if (RemoteKey.PLAY in keys && RemoteKey.PAUSE in keys) "play/pause button sent $key (alternates; the TV does not report playback)"
+            else "play/pause button sent $key (the only one this TV has)",
+        )
+        press(key)
+    }
+
     fun enqueuePlayPause() {
         queue.trySend(
             Queued(true) {

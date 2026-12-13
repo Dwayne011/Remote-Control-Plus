@@ -57,7 +57,6 @@ import com.remotecontrolplus.ui.PairingUiState
 import com.remotecontrolplus.ui.components.PairingDialog
 import com.remotecontrolplus.ui.components.icon
 import com.remotecontrolplus.ui.components.AssistantButton
-import com.remotecontrolplus.ui.components.PadModeToggle
 import com.remotecontrolplus.ui.components.TouchPad
 import com.remotecontrolplus.ui.components.skin
 
@@ -174,9 +173,8 @@ fun RemoteScreen(
                         Spacer(Modifier.width(8.dp))
                         Text("Reconnect")
                     }
-                    else -> if (caps.keys.any { it in Capabilities.NAVIGATION }) {
-                        PadModeToggle(mode = padMode, onChange = viewModel::setPadMode, modifier = Modifier.fillMaxWidth())
-                    }
+                    // Connected: the swipe / D-pad choice sits in the pad's corner instead.
+                    else -> Unit
                 } }
 
                 Box(
@@ -187,8 +185,9 @@ fun RemoteScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     if (caps.keys.any { it in Capabilities.NAVIGATION }) {
-                        // Swipe and D-pad swap in place.
-                        com.remotecontrolplus.ui.theme.Swap(padMode, Modifier.fillMaxHeight()) { mode ->
+                        // Swipe and D-pad swap in place; the choice between them sits in the pad's top corner.
+                        Box(Modifier.fillMaxHeight().aspectRatio(1f, matchHeightConstraintsFirst = true)) {
+                        com.remotecontrolplus.ui.theme.Swap(padMode, Modifier.fillMaxSize()) { mode ->
                         TouchPad(
                             mode = mode,
                             enabled = connected,
@@ -196,10 +195,10 @@ fun RemoteScreen(
                             onSwipe = viewModel::swipe,
                             onRepeat = { viewModel.press(it, haptic = false) },
                             onLongPress = { viewModel.longPress(it) },
-                            modifier = Modifier
-                                .fillMaxHeight()
-                                .aspectRatio(1f, matchHeightConstraintsFirst = true),
+                            modifier = Modifier.fillMaxSize(),
                         )
+                        }
+                        PadModeChip(padMode, viewModel::setPadMode, Modifier.align(Alignment.TopEnd).padding(10.dp))
                         }
                     } else {
                         Icon(
@@ -234,17 +233,17 @@ fun RemoteScreen(
                     }
                 }
 
-                PowerRow(
-                    showOn = RemoteKey.POWER_ON in caps.keys,
-                    showOff = RemoteKey.POWER_OFF in caps.keys,
+                ControlStrip(
+                    keys = caps.keys,
+                    connected = connected,
+                    powerState = powerState,
+                    waking = waking,
+                    canWake = device.mac != null,
                     offLabel = caps.offLabel,
-                    onEnabled = powerState != true && !waking && (connected || device.mac != null),
-                    offEnabled = connected && powerState != false,
                     onKey = viewModel::press,
+                    onPlayPause = { viewModel.remoteManager.pressPlayPause(caps.keys) },
                     modifier = Modifier.arriving(3, device.id),
                 )
-
-                MediaRow(keys = caps.keys, enabled = connected, onKey = viewModel::press, modifier = Modifier.arriving(4, device.id))
 
                 VolumeRow(
                     keys = caps.keys,
@@ -410,89 +409,110 @@ private fun PillButton(icon: ImageVector, label: String, enabled: Boolean, modif
         shape = com.remotecontrolplus.ui.theme.FrostShapes.inner,
         colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(containerColor = com.remotecontrolplus.ui.theme.Frost.current.fill),
         border = androidx.compose.foundation.BorderStroke(1.dp, com.remotecontrolplus.ui.theme.Frost.current.border),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp),
         modifier = modifier.height(56.dp),
     ) {
-        Icon(icon, contentDescription = label)
-    }
-}
-
-@Composable
-private fun PowerRow(
-    showOn: Boolean,
-    showOff: Boolean,
-    offLabel: String,
-    onEnabled: Boolean,
-    offEnabled: Boolean,
-    onKey: (RemoteKey) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    if (!showOn && !showOff) return
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(56.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        if (showOn) PowerSegment("On", onEnabled, Modifier.weight(1f)) { onKey(RemoteKey.POWER_ON) }
-        if (showOff) PowerSegment(offLabel, offEnabled, Modifier.weight(1f)) { onKey(RemoteKey.POWER_OFF) }
+        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(label, style = com.remotecontrolplus.ui.theme.FrostType.label, maxLines = 1)
     }
 }
 
 /**
- * One power action. Available: filled, coloured, with the power icon.
- * Unavailable (the TV is already in that state): flat, faded outline.
+ * Power and playback in one frost strip (the Atrium Remote mock-up): a round power button, then
+ * previous, play/pause and next. Power is one button: off when the TV is known to be on,
+ * otherwise on (as the lock-screen remote's). Play/pause alternates, as the TV does not say
+ * whether something is playing.
  */
 @Composable
-private fun PowerSegment(label: String, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val shape = com.remotecontrolplus.ui.theme.FrostShapes.inner
-    val isOn = label == "On"
-    val container = when {
-        !enabled -> Color.Transparent
-        isOn -> com.remotecontrolplus.ui.theme.Frost.current.up.copy(alpha = 0.2f)
-        else -> com.remotecontrolplus.ui.theme.Frost.current.fill
-    }
-    val contentTarget = if (enabled) {
-        if (isOn) com.remotecontrolplus.ui.theme.Frost.current.up else MaterialTheme.colorScheme.onSurface
-    } else {
-        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-    }
-    val content by androidx.compose.animation.animateColorAsState(contentTarget, com.remotecontrolplus.ui.theme.AtriumMotion.smooth(), label = "power content")
-    val containerAnimated by androidx.compose.animation.animateColorAsState(container, com.remotecontrolplus.ui.theme.AtriumMotion.smooth(), label = "power container")
+private fun ControlStrip(
+    keys: Set<RemoteKey>,
+    connected: Boolean,
+    powerState: Boolean?,
+    waking: Boolean,
+    canWake: Boolean,
+    offLabel: String,
+    onKey: (RemoteKey) -> Unit,
+    onPlayPause: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val hasOn = RemoteKey.POWER_ON in keys
+    val hasOff = RemoteKey.POWER_OFF in keys
+    val hasMedia = RemoteKey.PLAY in keys || RemoteKey.PAUSE in keys
+    if (!hasOn && !hasOff && !hasMedia) return
+    val frost = com.remotecontrolplus.ui.theme.Frost.current
     Row(
-        modifier = modifier
-            .fillMaxHeight()
-            .clip(shape)
-            .background(containerAnimated)
-            .border(1.dp, if (enabled) com.remotecontrolplus.ui.theme.Frost.current.border else MaterialTheme.colorScheme.outlineVariant, shape)
-            .clickable(enabled = enabled, onClick = onClick),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(com.remotecontrolplus.ui.theme.FrostIcons.Power, contentDescription = null, tint = content, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(label, color = content, style = MaterialTheme.typography.titleMedium)
-    }
-}
-
-@Composable
-private fun MediaRow(keys: Set<RemoteKey>, enabled: Boolean, onKey: (RemoteKey) -> Unit, modifier: Modifier = Modifier) {
-    if (RemoteKey.PLAY !in keys && RemoteKey.PAUSE !in keys) return
-    Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().height(56.dp).frost(com.remotecontrolplus.ui.theme.FrostShapes.card).padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = { onKey(RemoteKey.PREVIOUS) }, enabled = enabled && RemoteKey.PREVIOUS in keys) {
-            Icon(com.remotecontrolplus.ui.theme.FrostIcons.Previous, contentDescription = "Previous")
+        if (hasOn || hasOff) {
+            val powerKey = when {
+                !hasOff -> RemoteKey.POWER_ON
+                !hasOn -> RemoteKey.POWER_OFF
+                powerState == false -> RemoteKey.POWER_ON
+                else -> RemoteKey.POWER_OFF
+            }
+            val enabled = if (powerKey == RemoteKey.POWER_ON) !waking && (connected || canWake) else connected
+            val on = powerState == true
+            val fill by androidx.compose.animation.animateColorAsState(
+                if (on) frost.accent else frost.tile, com.remotecontrolplus.ui.theme.AtriumMotion.snappy(), label = "power fill",
+            )
+            val ink by androidx.compose.animation.animateColorAsState(
+                when {
+                    !enabled -> frost.textMuted
+                    on -> frost.onAccent
+                    else -> frost.text
+                },
+                com.remotecontrolplus.ui.theme.AtriumMotion.snappy(), label = "power ink",
+            )
+            Box(
+                Modifier.size(40.dp).clip(CircleShape).background(fill).clickable(enabled = enabled) { onKey(powerKey) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    com.remotecontrolplus.ui.theme.FrostIcons.Power,
+                    contentDescription = if (powerKey == RemoteKey.POWER_ON) "Turn on" else offLabel,
+                    tint = ink,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
         }
-        FilledTonalIconButton(onClick = { onKey(RemoteKey.PLAY) }, enabled = enabled && RemoteKey.PLAY in keys, modifier = Modifier.size(60.dp)) {
-            Icon(com.remotecontrolplus.ui.theme.FrostIcons.Play, contentDescription = "Play")
+        if (hasMedia) {
+            IconButton(onClick = { onKey(RemoteKey.PREVIOUS) }, enabled = connected && RemoteKey.PREVIOUS in keys) {
+                Icon(com.remotecontrolplus.ui.theme.FrostIcons.Previous, contentDescription = "Previous")
+            }
+            IconButton(onClick = onPlayPause, enabled = connected) {
+                Icon(com.remotecontrolplus.ui.theme.FrostIcons.PlayPause, contentDescription = "Play or pause")
+            }
+            IconButton(onClick = { onKey(RemoteKey.NEXT) }, enabled = connected && RemoteKey.NEXT in keys) {
+                Icon(com.remotecontrolplus.ui.theme.FrostIcons.Next, contentDescription = "Next")
+            }
         }
-        FilledTonalIconButton(onClick = { onKey(RemoteKey.PAUSE) }, enabled = enabled && RemoteKey.PAUSE in keys, modifier = Modifier.size(60.dp)) {
-            Icon(com.remotecontrolplus.ui.theme.FrostIcons.Pause, contentDescription = "Pause")
-        }
-        IconButton(onClick = { onKey(RemoteKey.NEXT) }, enabled = enabled && RemoteKey.NEXT in keys) {
-            Icon(com.remotecontrolplus.ui.theme.FrostIcons.Next, contentDescription = "Next")
+    }
+}
+
+/** The swipe / D-pad choice, small, in the pad's corner. */
+@Composable
+private fun PadModeChip(mode: String, onChange: (String) -> Unit, modifier: Modifier = Modifier) {
+    val frost = com.remotecontrolplus.ui.theme.Frost.current
+    Row(modifier.clip(CircleShape).background(frost.tile).padding(2.dp)) {
+        for ((value, label) in listOf("swipe" to "Swipe", "dpad" to "D-pad")) {
+            val on = mode == value
+            val fill by androidx.compose.animation.animateColorAsState(
+                if (on) frost.accent else Color.Transparent, com.remotecontrolplus.ui.theme.AtriumMotion.snappy(), label = "chip",
+            )
+            val ink by androidx.compose.animation.animateColorAsState(
+                if (on) frost.onAccent else frost.textTertiary, com.remotecontrolplus.ui.theme.AtriumMotion.snappy(), label = "chip text",
+            )
+            Text(
+                label,
+                style = com.remotecontrolplus.ui.theme.FrostType.caption,
+                color = ink,
+                modifier = Modifier.clip(CircleShape).background(fill)
+                    .clickable { Haptics.click(); onChange(value) }
+                    .padding(horizontal = 11.dp, vertical = 6.dp),
+            )
         }
     }
 }

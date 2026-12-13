@@ -68,8 +68,10 @@ and the Quick Settings tile are drawn by the system and cannot be animated by th
 ## Layout
 
 The remote follows the Google Home TV remote: a large touch pad (Swipe mode flicks to move and
-taps to select; D-pad mode has buttons), Back and Home, On and Off, previous / play / pause / next,
-mute with volume down and up, and a Keyboard row.
+taps to select; D-pad mode has buttons, chosen in the pad's top corner), Back, Home and the
+assistant as labelled pills, one strip with a round power button and previous / play-pause / next,
+mute with volume down and up, and a Keyboard row. Power sends Off when the TV is known to be on
+and On otherwise; play/pause alternates, as TVs do not report whether something is playing.
 or plus and minus on those that do not (Samsung, Roku), and a Keyboard row. Devices only show
 the controls they support. A swipe is sent as one arrow press on every device, including Apple TV, so each swipe moves once.
 On the swipe pad the dot follows your finger like a joystick: push it past a short distance to move once,

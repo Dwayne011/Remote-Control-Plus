@@ -1,5 +1,10 @@
 package com.remotecontrolplus.ui.components
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.border
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -45,14 +50,14 @@ fun AssistantButton(
     }
     // Listening switches on the quick spring: tapped and held often.
     val container by androidx.compose.animation.animateColorAsState(
-        if (listening) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
+        if (listening) MaterialTheme.colorScheme.primary else com.remotecontrolplus.ui.theme.Frost.current.selected,
         com.remotecontrolplus.ui.theme.AtriumMotion.snappy(),
         label = "assistant",
     )
     val content by androidx.compose.animation.animateColorAsState(
         when {
             listening -> MaterialTheme.colorScheme.onPrimary
-            enabled -> MaterialTheme.colorScheme.onSurface
+            enabled -> MaterialTheme.colorScheme.primary
             else -> MaterialTheme.colorScheme.outlineVariant
         },
         com.remotecontrolplus.ui.theme.AtriumMotion.snappy(),
@@ -62,6 +67,7 @@ fun AssistantButton(
         modifier = modifier
             .clip(shape)
             .background(container)
+            .border(1.dp, if (listening) androidx.compose.ui.graphics.Color.Transparent else com.remotecontrolplus.ui.theme.Frost.current.selectedBorder, shape)
             .pointerInput(enabled) {
                 if (!enabled) return@pointerInput
                 detectTapGestures(onPress = {
@@ -79,6 +85,10 @@ fun AssistantButton(
             },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(com.remotecontrolplus.ui.theme.FrostIcons.Mic, contentDescription = if (listening) "Listening" else "Hold to talk to $label", tint = content)
+        androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(com.remotecontrolplus.ui.theme.FrostIcons.Mic, contentDescription = if (listening) "Listening" else "Hold to talk to $label", tint = content, modifier = Modifier.size(18.dp))
+            androidx.compose.foundation.layout.Spacer(Modifier.width(6.dp))
+            Text(label, color = content, style = com.remotecontrolplus.ui.theme.FrostType.label, maxLines = 1)
+        }
     }
 }

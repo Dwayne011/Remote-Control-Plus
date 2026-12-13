@@ -208,6 +208,7 @@ object FrostIcons {
     val ArrowRight = line("ArrowRight", "M9 6l6 6-6 6")
     val Power = line("Power", "M12 3v9 M7 6.5a8 8 0 1 0 10 0")
     val Pause = line("Pause", "M8 5v14 M16 5v14")
+    val PlayPause = line("PlayPause", "M4 6l9 6-9 6z M16 6v12 M20 6v12")
     val Previous = line("Previous", "M6 5v14 M19 5l-9 7 9 7z")
     val Next = line("Next", "M18 5v14 M5 5l9 7-9 7z")
     val Mute = line("Mute", "M4 9h4l5-4v14l-5-4H4z M17 9l4 6 M21 9l-4 6")
