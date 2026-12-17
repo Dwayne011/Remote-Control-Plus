@@ -105,6 +105,13 @@ fun TouchPad(
     onRepeat: (RemoteKey) -> Unit = onKey,
     /** Press and hold on the centre button or the swipe surface. */
     onLongPress: (RemoteKey) -> Unit = {},
+    /**
+     * Whether an arrow is held on the TV for as long as the finger is down ([onKeyDown] /
+     * [onKeyUp]) instead of being pressed and repeated. Apple TV: holding scrubs in a video.
+     */
+    canHold: (RemoteKey) -> Boolean = { false },
+    onKeyDown: (RemoteKey) -> Unit = {},
+    onKeyUp: (RemoteKey) -> Unit = {},
     modifier: Modifier = Modifier,
     showHint: Boolean = false,
 ) {
@@ -120,6 +127,9 @@ fun TouchPad(
     val currentOnSwipe by rememberUpdatedState(onSwipe)
     val currentOnRepeat by rememberUpdatedState(onRepeat)
     val currentOnLongPress by rememberUpdatedState(onLongPress)
+    val currentCanHold by rememberUpdatedState(canHold)
+    val currentOnKeyDown by rememberUpdatedState(onKeyDown)
+    val currentOnKeyUp by rememberUpdatedState(onKeyUp)
 
     val gestureModifier = if (mode == "swipe" && enabled) {
         Modifier.pointerInput(Unit) {
@@ -142,6 +152,8 @@ fun TouchPad(
                 var longPressed = false
                 var active: RemoteKey? = null
                 var repeater: Job? = null
+                // A direction held on the TV (canHold), let go when the finger leaves it.
+                var holding: RemoteKey? = null
                 val longPress = gestureScope.launch {
                     delay(longPressMs)
                     if (!moved) {
@@ -149,6 +161,7 @@ fun TouchPad(
                         currentOnLongPress(RemoteKey.SELECT)
                     }
                 }
+                try {
                 while (true) {
                     val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
                     if (!change.pressed) break
@@ -169,8 +182,13 @@ fun TouchPad(
                     val next = if (held != null && directionOf(total, release) == held) held else directionOf(total, threshold)
                     if (next != active) {
                         repeater?.cancel()
+                        holding?.let { currentOnKeyUp(it) }
+                        holding = null
                         active = next
-                        if (next != null) {
+                        if (next != null && currentCanHold(next)) {
+                            holding = next
+                            currentOnKeyDown(next)
+                        } else if (next != null) {
                             currentOnSwipe(next)
                             repeater = gestureScope.launch {
                                 delay(400)
@@ -181,6 +199,11 @@ fun TouchPad(
                             }
                         }
                     }
+                }
+                } finally {
+                    // Also on cancellation, so the TV is never left holding a button.
+                    holding?.let { currentOnKeyUp(it) }
+                    holding = null
                 }
                 longPress.cancel()
                 repeater?.cancel()
@@ -201,16 +224,16 @@ fun TouchPad(
                 .frost(CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            RepeatArrow(RemoteKey.UP, enabled, onKey, onRepeat, Modifier.align(Alignment.TopCenter).padding(top = 12.dp).size(64.dp)) {
+            RepeatArrow(RemoteKey.UP, enabled, onKey, onRepeat, canHold, onKeyDown, onKeyUp, Modifier.align(Alignment.TopCenter).padding(top = 12.dp).size(64.dp)) {
                 Icon(com.remotecontrolplus.ui.theme.FrostIcons.ArrowUp, contentDescription = "Up", tint = chevronTint, modifier = Modifier.size(32.dp))
             }
-            RepeatArrow(RemoteKey.DOWN, enabled, onKey, onRepeat, Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp).size(64.dp)) {
+            RepeatArrow(RemoteKey.DOWN, enabled, onKey, onRepeat, canHold, onKeyDown, onKeyUp, Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp).size(64.dp)) {
                 Icon(com.remotecontrolplus.ui.theme.FrostIcons.ArrowDown, contentDescription = "Down", tint = chevronTint, modifier = Modifier.size(32.dp))
             }
-            RepeatArrow(RemoteKey.LEFT, enabled, onKey, onRepeat, Modifier.align(Alignment.CenterStart).padding(start = 12.dp).size(64.dp)) {
+            RepeatArrow(RemoteKey.LEFT, enabled, onKey, onRepeat, canHold, onKeyDown, onKeyUp, Modifier.align(Alignment.CenterStart).padding(start = 12.dp).size(64.dp)) {
                 Icon(com.remotecontrolplus.ui.theme.FrostIcons.ArrowLeft, contentDescription = "Left", tint = chevronTint, modifier = Modifier.size(32.dp))
             }
-            RepeatArrow(RemoteKey.RIGHT, enabled, onKey, onRepeat, Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).size(64.dp)) {
+            RepeatArrow(RemoteKey.RIGHT, enabled, onKey, onRepeat, canHold, onKeyDown, onKeyUp, Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).size(64.dp)) {
                 Icon(com.remotecontrolplus.ui.theme.FrostIcons.ArrowRight, contentDescription = "Right", tint = chevronTint, modifier = Modifier.size(32.dp))
             }
             Box(
@@ -273,7 +296,8 @@ private fun HintLine(icon: androidx.compose.ui.graphics.vector.ImageVector, text
 
 /**
  * A D-pad arrow that repeats while held, like a physical remote: one press
- * immediately, then after 400 ms a repeat every 110 ms until release.
+ * immediately, then after 400 ms a repeat every 110 ms until release. On TVs
+ * that can hold a button ([canHold]), it is held down until release instead.
  */
 @Composable
 private fun RepeatArrow(
@@ -281,6 +305,9 @@ private fun RepeatArrow(
     enabled: Boolean,
     onKey: (RemoteKey) -> Unit,
     onRepeat: (RemoteKey) -> Unit,
+    canHold: (RemoteKey) -> Boolean,
+    onKeyDown: (RemoteKey) -> Unit,
+    onKeyUp: (RemoteKey) -> Unit,
     modifier: Modifier,
     content: @Composable () -> Unit,
 ) {
@@ -291,6 +318,12 @@ private fun RepeatArrow(
             .pointerInput(enabled, key) {
                 if (!enabled) return@pointerInput
                 detectTapGestures(onPress = {
+                    if (canHold(key)) {
+                        // Held on the TV for as long as the finger is down, like the TV's own remote.
+                        onKeyDown(key)
+                        try { tryAwaitRelease() } finally { onKeyUp(key) }
+                        return@detectTapGestures
+                    }
                     onKey(key)
                     val repeater = scope.launch {
                         kotlinx.coroutines.delay(400)

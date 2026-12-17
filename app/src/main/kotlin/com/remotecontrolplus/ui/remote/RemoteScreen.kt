@@ -207,6 +207,9 @@ fun RemoteScreen(
                             onSwipe = viewModel::swipe,
                             onRepeat = { viewModel.press(it, haptic = false) },
                             onLongPress = { viewModel.longPress(it) },
+                            canHold = { viewModel.remoteManager.canHold(it) },
+                            onKeyDown = { viewModel.remoteManager.keyDown(it) },
+                            onKeyUp = { viewModel.remoteManager.keyUp(it) },
                             modifier = Modifier.fillMaxSize(),
                         )
                         }

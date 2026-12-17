@@ -371,6 +371,12 @@ class AppleTvRemote(
     /** Hold Home to reach the app switcher / control centre. */
     suspend fun holdHome() = press(Button.HOME, holdMs = 1000)
 
+    /** Press [button] down and keep it down until [release], as a finger on the Siri Remote does. */
+    suspend fun hold(button: Button) = hid(button, down = true)
+
+    /** Let go of a button pressed with [hold]. */
+    suspend fun release(button: Button) = hid(button, down = false)
+
     /**
      * Hold a button down until the matching [up] — how a held select opens a
      * context menu, held for exactly as long as the finger stays down.

@@ -10,6 +10,7 @@ import com.remotecontrolplus.core.TextFieldState
 import com.remotecontrolplus.core.TvController
 import com.remotecontrolplus.core.TvDevice
 import com.remotecontrolplus.core.HoldableAssistant
+import com.remotecontrolplus.core.HoldableKeys
 import com.remotecontrolplus.core.VoiceCapable
 import com.remotecontrolplus.core.VoiceRecorder
 import com.remotecontrolplus.devices.ControllerFactory
@@ -359,6 +360,48 @@ class RemoteManager(
             } finally {
                 _waking.value = false
             }
+        }
+    }
+
+    private class Held(val controller: HoldableKeys, val name: String, val down: Job, val startNanos: Long)
+
+    /** Keys held down on the TV right now. */
+    private val held = java.util.concurrent.ConcurrentHashMap<RemoteKey, Held>()
+
+    /** Whether [key] is held on this TV for as long as the finger is down, instead of repeated. */
+    fun canHold(key: RemoteKey): Boolean = (_controller.value as? HoldableKeys)?.canHold(key) == true
+
+    /** Finger down on [key]: press it and keep it pressed until [keyUp]. */
+    fun keyDown(key: RemoteKey) {
+        val c = _controller.value
+        if (c !is HoldableKeys || !c.canHold(key)) { press(key); return }
+        held.remove(key)?.let { keyUpNow(key, it) }
+        onActivity?.invoke()
+        Haptics.click()
+        Diagnostics.log("app", "hold $key on ${c.device.name}")
+        val down = scope.launch {
+            runCatching { withContext(Dispatchers.IO) { c.keyDown(key) } }.onFailure {
+                Diagnostics.log("app", "hold $key failed; the release is still sent", it)
+            }
+        }
+        held[key] = Held(c, c.device.name, down, System.nanoTime())
+    }
+
+    /** Finger up: let go of [key] on the TV that it was pressed on. */
+    fun keyUp(key: RemoteKey) {
+        val h = held.remove(key) ?: return
+        keyUpNow(key, h)
+    }
+
+    private fun keyUpNow(key: RemoteKey, h: Held) {
+        // Always sent, even if the press failed or the screen went away, so the TV never keeps a
+        // button held.
+        scope.launch(kotlinx.coroutines.NonCancellable) {
+            h.down.join()
+            val ms = (System.nanoTime() - h.startNanos) / 1_000_000
+            runCatching { withContext(Dispatchers.IO) { h.controller.keyUp(key) } }
+                .onSuccess { Diagnostics.log("app", "let go of $key on ${h.name} after $ms ms") }
+                .onFailure { Diagnostics.log("app", "letting go of $key on ${h.name} failed after $ms ms", it) }
         }
     }
 

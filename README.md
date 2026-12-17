@@ -76,6 +76,9 @@ or plus and minus on those that do not (Samsung, Roku), and a Keyboard row. Devi
 the controls they support. A swipe is sent as one arrow press on every device, including Apple TV, so each swipe moves once.
 On the swipe pad the dot follows your finger like a joystick: push it past a short distance to move once,
 keep it there to keep moving, and it springs back when you let go.
+On Apple TV an arrow (on the D-pad or the swipe pad) is instead held down on the TV for as long
+as your finger is down, as on the Siri Remote, so the Apple TV decides what holding means, such
+as scrubbing faster and faster in a video. The release is always sent, even if the press failed.
 Holding the centre button, or holding still on the swipe pad, sends a one-second held OK (Apple TV,
 Google TV, Samsung and Roku; other devices get a normal press).
 The connection is picked up again automatically when the app returns to the foreground.

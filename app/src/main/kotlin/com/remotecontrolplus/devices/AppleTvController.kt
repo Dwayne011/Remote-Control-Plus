@@ -12,6 +12,7 @@ import com.remotecontrolplus.core.TextFieldState
 import com.remotecontrolplus.core.TvController
 import com.remotecontrolplus.core.TvDevice
 import com.remotecontrolplus.core.HoldableAssistant
+import com.remotecontrolplus.core.HoldableKeys
 import com.remotecontrolplus.core.OpusEncoder
 import com.remotecontrolplus.core.VoiceCapable
 import com.remotecontrolplus.core.VoicePairable
@@ -45,7 +46,7 @@ class AppleTvController(
     private val rememberPort: (TvDevice, Int) -> Unit,
     /** Called with the device at its new address, so it can be saved. */
     private val onMoved: (TvDevice) -> Unit = {},
-) : TvController, Pairable, HoldableAssistant, VoiceCapable, VoicePairable {
+) : TvController, Pairable, HoldableAssistant, HoldableKeys, VoiceCapable, VoicePairable {
 
     @Volatile
     override var device: TvDevice = initialDevice
@@ -226,6 +227,28 @@ class AppleTvController(
         }
     }
 
+
+    // Arrows are held for as long as the finger is down, as on the Siri Remote, so the Apple TV
+    // itself decides between a step, repeating in a menu, and scrubbing in a video.
+    override fun canHold(key: RemoteKey) = arrowButton(key) != null
+
+    override suspend fun keyDown(key: RemoteKey) {
+        val r = remote ?: throw NotConnectedException()
+        r.hold(arrowButton(key) ?: throw IllegalArgumentException("$key cannot be held"))
+    }
+
+    override suspend fun keyUp(key: RemoteKey) {
+        val r = remote ?: throw NotConnectedException()
+        r.release(arrowButton(key) ?: throw IllegalArgumentException("$key cannot be held"))
+    }
+
+    private fun arrowButton(key: RemoteKey): Button? = when (key) {
+        RemoteKey.UP -> Button.UP
+        RemoteKey.DOWN -> Button.DOWN
+        RemoteKey.LEFT -> Button.LEFT
+        RemoteKey.RIGHT -> Button.RIGHT
+        else -> null
+    }
 
     /** Volume before muting, restored on unmute. */
     private var mutedFrom: Double? = null

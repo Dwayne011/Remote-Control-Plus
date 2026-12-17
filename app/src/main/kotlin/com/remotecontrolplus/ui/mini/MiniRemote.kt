@@ -161,6 +161,9 @@ fun MiniRemote(remote: RemoteManager, onOpenFull: () -> Unit, onDismiss: () -> U
                     onSwipe = { remote.swipe(it) },
                     onRepeat = { remote.press(it, haptic = false) },
                     onLongPress = { remote.longPress(it) },
+                    canHold = { remote.canHold(it) },
+                    onKeyDown = { remote.keyDown(it) },
+                    onKeyUp = { remote.keyUp(it) },
                     modifier = if (mode == "dpad") {
                         Modifier.size(PAD_HEIGHT)
                     } else {

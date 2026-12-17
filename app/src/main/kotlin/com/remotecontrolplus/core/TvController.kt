@@ -97,6 +97,16 @@ interface VoiceCapable {
 }
 
 /** Devices whose assistant button is held while talking (into the TV's own remote). */
+/**
+ * The device's own remote holds a key for as long as the finger is down, and the device decides
+ * what a hold means (Apple TV: holding left or right in a video scrubs at rising speeds).
+ */
+interface HoldableKeys {
+    fun canHold(key: RemoteKey): Boolean
+    suspend fun keyDown(key: RemoteKey)
+    suspend fun keyUp(key: RemoteKey)
+}
+
 interface HoldableAssistant {
     suspend fun assistantDown()
     suspend fun assistantUp()

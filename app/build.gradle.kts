@@ -13,8 +13,8 @@ android {
         applicationId = "com.remotecontrolplus"
         minSdk = 31
         targetSdk = 36
-        versionCode = 60
-        versionName = "0.10.4"
+        versionCode = 61
+        versionName = "0.10.5"
     }
 
     buildTypes {
