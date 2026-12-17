@@ -47,6 +47,8 @@ class AppleTvController(
     /** Called with the device at its new address, so it can be saved. */
     private val onMoved: (TvDevice) -> Unit = {},
 ) : TvController, Pairable, HoldableAssistant, HoldableKeys, VoiceCapable, VoicePairable {
+    override val pairsWithCode = true
+
 
     @Volatile
     override var device: TvDevice = initialDevice

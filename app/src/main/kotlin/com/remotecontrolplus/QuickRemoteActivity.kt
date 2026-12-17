@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import com.remotecontrolplus.core.Diagnostics
 import com.remotecontrolplus.ui.mini.MiniRemote
@@ -45,18 +46,25 @@ class QuickRemoteActivity : ComponentActivity() {
 
         setContent {
             AtriumRemoteTheme {
+                // Rises in from the bottom edge on smooth and leaves the same way on interactive
+                // (Atrium spec 3.3); the window itself does not animate.
+                val motion = com.remotecontrolplus.ui.theme.rememberPanelMotion(rise = null)
+                val close: () -> Unit = { motion.leave { finish() } }
+                androidx.activity.compose.BackHandler { close() }
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
+                        .graphicsLayer { alpha = motion.progress }
                         .background(Color.Black.copy(alpha = 0.45f))
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
-                        ) { finish() },
+                        ) { close() },
                     contentAlignment = Alignment.BottomCenter,
                 ) {
                     Box(
                         Modifier
+                            .then(motion.modifier)
                             .navigationBarsPadding()
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
@@ -70,9 +78,9 @@ class QuickRemoteActivity : ComponentActivity() {
                                     Intent(this@QuickRemoteActivity, MainActivity::class.java)
                                         .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
                                 )
-                                finish()
+                                close()
                             },
-                            onDismiss = { finish() },
+                            onDismiss = close,
                         )
                     }
                 }
@@ -82,7 +90,8 @@ class QuickRemoteActivity : ComponentActivity() {
 
     override fun finish() {
         super.finish()
-        overridePendingTransition(0, android.R.anim.fade_out)
+        // The panel has already left (see setContent); no window animation on top of it.
+        overridePendingTransition(0, 0)
     }
 
 }

@@ -79,6 +79,12 @@ interface PairingHandle {
 
 /** Controllers that need a one-time pairing implement this as well. */
 interface Pairable {
+    /**
+     * Whether pairing asks for a code shown on the TV (three steps: contact, code, check) or
+     * only for a yes on the TV (two steps: contact, wait). Must match [PairingHandle.needsPin].
+     */
+    val pairsWithCode: Boolean
+
     suspend fun beginPairing(): PairingHandle
 }
 

@@ -56,13 +56,18 @@ name might make them ask to Allow again.
 
 ## Motion
 
-Movement follows the Atrium animation pack (pixel-launcher-plus `docs/animation-spec.md`), in
-`ui/theme/Motion.kt`: four named springs (smooth, snappy, bouncy, interactive) for everything.
+Movement follows the Atrium animation spec (Atrium Launcher `docs/animation-spec.md`, checked
+against 2.0 Beta 312), in `ui/theme/Motion.kt` and `ui/theme/Panels.kt`: four named springs
+(smooth, snappy, bouncy, interactive) for everything. The TV list, the keyboard and the lock-screen
+remote rise from the bottom edge on smooth and leave the same way on interactive (also when
+dragged down 90 dp); the lock-screen remote's TV menu grows out of its button on snappy and
+closes on interactive; the log scrolls on smooth.
 Pages slide in from the right going deeper and leave the way they came; the remote's rows arrive
 one after another when a TV is shown; Swipe and D-pad, the status words and the top control
 change in place; found TVs fade in and the list makes room; pills, power and the assistant button
 change colour on springs; the joystick dot springs back as something let go. Loading always shows
-a bar with words (connecting, waking, searching, pairing), drawn on the frame clock. Notifications
+a bar with words (connecting, waking, searching, pairing), drawn on the frame clock; pairing and
+backups, whose steps are known, show "2 of 3" with the bar in pieces. Notifications
 and the Quick Settings tile are drawn by the system and cannot be animated by the app.
 
 ## Layout

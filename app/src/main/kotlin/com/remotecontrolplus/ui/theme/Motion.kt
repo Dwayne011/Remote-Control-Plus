@@ -47,16 +47,16 @@ import androidx.compose.ui.unit.dp
  */
 object AtriumMotion {
     /** No bounce: pages, sheets, panels, tiles arriving, anything coming to rest. */
-    fun <T> smooth(): SpringSpec<T> = spring(dampingRatio = 1f, stiffness = 200f)
+    fun <T> smooth(threshold: T? = null): SpringSpec<T> = spring(dampingRatio = 1f, stiffness = 200f, visibilityThreshold = threshold)
 
     /** A little bounce, quick: menus, pills, tabs, things popping out of a control. */
-    fun <T> snappy(): SpringSpec<T> = spring(dampingRatio = 0.78f, stiffness = 380f)
+    fun <T> snappy(threshold: T? = null): SpringSpec<T> = spring(dampingRatio = 0.78f, stiffness = 380f, visibilityThreshold = threshold)
 
     /** More bounce: something let go after being pulled. */
-    fun <T> bouncy(): SpringSpec<T> = spring(dampingRatio = 0.58f, stiffness = 170f)
+    fun <T> bouncy(threshold: T? = null): SpringSpec<T> = spring(dampingRatio = 0.58f, stiffness = 170f, visibilityThreshold = threshold)
 
     /** Following a finger, and things leaving: fast, almost no overshoot. */
-    fun <T> interactive(): SpringSpec<T> = spring(dampingRatio = 0.86f, stiffness = 900f)
+    fun <T> interactive(threshold: T? = null): SpringSpec<T> = spring(dampingRatio = 0.86f, stiffness = 900f, visibilityThreshold = threshold)
 }
 
 /*
@@ -125,11 +125,22 @@ fun Modifier.poppingIn(): Modifier = composed {
 
 /**
  * A progress bar (spec 8), from the pack's MovingBar. With [fraction] it is filled that far
- * (amount of work known); without, a piece 35% of the bar slides left to right once every
- * 1.4 s. Runs on the screen's frame clock, so it keeps moving with animations turned off.
+ * (amount of work known). With [step] of [of] (steps known, not the amount within a step) it is
+ * cut into [of] pieces 4 dp apart: finished pieces filled, the current one with a piece 40% of
+ * its width sliding through it once every 1.4 s, the rest empty. With neither, a piece 35% of the
+ * bar slides left to right once every 1.4 s. Runs on the screen's frame clock, so it keeps moving
+ * with animations turned off.
  */
 @Composable
-fun MovingBar(modifier: Modifier = Modifier, fraction: Float? = null, height: Dp = 4.dp, colour: Color = MaterialTheme.colorScheme.primary, track: Color = Frost.current.tile) {
+fun MovingBar(
+    modifier: Modifier = Modifier,
+    fraction: Float? = null,
+    height: Dp = 4.dp,
+    colour: Color = MaterialTheme.colorScheme.primary,
+    track: Color = Frost.current.tile,
+    step: Int? = null,
+    of: Int? = null,
+) {
     var phase by remember { mutableFloatStateOf(0f) }
     if (fraction == null) LaunchedEffect(Unit) {
         val start = withFrameNanos { it }
@@ -137,6 +148,25 @@ fun MovingBar(modifier: Modifier = Modifier, fraction: Float? = null, height: Dp
     }
     Canvas(modifier.fillMaxWidth().height(height)) {
         val radius = CornerRadius(size.height / 2f)
+        if (fraction == null && step != null && of != null && of > 1) {
+            val gap = 4.dp.toPx()
+            val w = (size.width - gap * (of - 1)) / of
+            for (i in 0 until of) {
+                val x0 = i * (w + gap)
+                drawRoundRect(track, topLeft = Offset(x0, 0f), size = Size(w, size.height), cornerRadius = radius)
+                when {
+                    i < step - 1 -> drawRoundRect(colour, topLeft = Offset(x0, 0f), size = Size(w, size.height), cornerRadius = radius)
+                    i == step - 1 -> {
+                        val piece = w * 0.4f
+                        val left = -piece + (w + piece) * phase
+                        val from = left.coerceAtLeast(0f)
+                        val to = (left + piece).coerceAtMost(w)
+                        if (to > from) drawRoundRect(colour, topLeft = Offset(x0 + from, 0f), size = Size(to - from, size.height), cornerRadius = radius)
+                    }
+                }
+            }
+            return@Canvas
+        }
         drawRoundRect(track, size = size, cornerRadius = radius)
         if (fraction != null) {
             drawRoundRect(colour, size = Size(size.width * fraction.coerceIn(0f, 1f), size.height), cornerRadius = radius)
@@ -152,13 +182,15 @@ fun MovingBar(modifier: Modifier = Modifier, fraction: Float? = null, height: Dp
 
 /**
  * No invisible loading: a bar with words saying what is happening. The words cross-fade on
- * smooth when they change.
+ * smooth when they change. With [step] of [of], the bar is in pieces and the words start
+ * "2 of 3 · ".
  */
 @Composable
-fun WorkingLine(words: String, modifier: Modifier = Modifier, fraction: Float? = null) {
+fun WorkingLine(words: String, modifier: Modifier = Modifier, fraction: Float? = null, step: Int? = null, of: Int? = null) {
+    val shown = if (step != null && of != null) "$step of $of · $words" else words
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        MovingBar(fraction = fraction)
-        Swap(words) { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        MovingBar(fraction = fraction, step = step, of = of)
+        Swap(shown) { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }
 

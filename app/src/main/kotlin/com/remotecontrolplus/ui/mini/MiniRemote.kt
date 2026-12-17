@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -120,7 +119,7 @@ fun MiniRemote(remote: RemoteManager, onOpenFull: () -> Unit, onDismiss: () -> U
                         },
                         onClick = { Haptics.click(); switcherOpen = true },
                     )
-                    DropdownMenu(expanded = switcherOpen, onDismissRequest = { switcherOpen = false }) {
+                    com.remotecontrolplus.ui.theme.FrostDropdown(expanded = switcherOpen, onDismissRequest = { switcherOpen = false }) {
                         devices.forEach { d ->
                             DropdownMenuItem(
                                 text = { Text(d.name) },
@@ -130,7 +129,7 @@ fun MiniRemote(remote: RemoteManager, onOpenFull: () -> Unit, onDismiss: () -> U
                                 } else {
                                     null
                                 },
-                                onClick = { switcherOpen = false; remote.selectDevice(d.id) },
+                                onClick = { remote.selectDevice(d.id); switcherOpen = false },
                             )
                         }
                     }

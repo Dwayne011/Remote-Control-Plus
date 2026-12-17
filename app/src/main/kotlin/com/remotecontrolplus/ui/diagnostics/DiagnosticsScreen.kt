@@ -1,5 +1,6 @@
 package com.remotecontrolplus.ui.diagnostics
 
+import com.remotecontrolplus.ui.theme.animateScrollToEnd
 import com.remotecontrolplus.ui.theme.frost
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.width
@@ -51,7 +52,7 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
     val fmt = SimpleDateFormat("HH:mm:ss.SSS", Locale.US)
 
     LaunchedEffect(entries.size) {
-        if (entries.isNotEmpty()) listState.animateScrollToItem(entries.size - 1)
+        if (entries.isNotEmpty()) listState.animateScrollToEnd(entries.size - 1)
     }
 
     val frost = com.remotecontrolplus.ui.theme.Frost.current

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
@@ -14,10 +13,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,7 +36,6 @@ fun KeyboardSheet(
     onSend: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var text by remember { mutableStateOf("") }
     val focus = remember { FocusRequester() }
 
@@ -52,12 +48,11 @@ fun KeyboardSheet(
         }
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, shape = com.remotecontrolplus.ui.theme.FrostShapes.sheet, containerColor = com.remotecontrolplus.ui.theme.Frost.current.sheet) {
+    com.remotecontrolplus.ui.theme.FrostSheet(onDismiss = onDismiss) {
         Column(
             Modifier
                 .padding(horizontal = 24.dp)
-                .padding(bottom = 24.dp)
-                .imePadding(),
+                .padding(bottom = 24.dp),
         ) {
             Text("Type on your TV", style = MaterialTheme.typography.titleMedium)
             Text(

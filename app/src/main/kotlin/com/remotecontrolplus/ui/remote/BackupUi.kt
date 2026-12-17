@@ -133,7 +133,7 @@ private fun BackupStatusDialog(state: BackupState, onClose: () -> Unit) {
         },
         text = {
             when (state) {
-                is BackupState.Working -> com.remotecontrolplus.ui.theme.WorkingLine(state.words)
+                is BackupState.Working -> com.remotecontrolplus.ui.theme.WorkingLine(state.words, step = state.step, of = state.of)
                 is BackupState.Done -> Text(state.message)
                 is BackupState.Failed -> Text(state.message, color = MaterialTheme.colorScheme.error)
                 BackupState.Idle -> Unit

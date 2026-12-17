@@ -49,6 +49,8 @@ class GoogleTvController(
     /** Every Google TV on the network now, as (advertised name, address). */
     private val listAndroidTvs: suspend () -> List<Pair<String, String>> = { emptyList() },
 ) : TvController, Pairable, VoiceCapable {
+    override val pairsWithCode = true
+
 
     @Volatile
     override var device: TvDevice = initialDevice

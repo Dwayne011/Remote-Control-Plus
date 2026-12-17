@@ -268,7 +268,7 @@ fun RemoteScreen(
                     level = volume,
                     onKey = viewModel::press,
                     onSet = viewModel::setVolume,
-                    modifier = Modifier.arriving(5, device.id),
+                    modifier = Modifier.arriving(4, device.id),
                 )
 
                 if (caps.textEntry) {
@@ -279,7 +279,7 @@ fun RemoteScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp)
-                            .arriving(6, device.id),
+                            .arriving(5, device.id),
                     ) {
                         Icon(com.remotecontrolplus.ui.theme.FrostIcons.Keyboard, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
@@ -295,13 +295,13 @@ fun RemoteScreen(
         DeviceSwitcherSheet(
             devices = devices,
             selectedId = selected?.id,
-            onSelect = { viewModel.selectDevice(it); switcherOpen = false },
+            onSelect = { viewModel.selectDevice(it) },
             onRename = { id, name -> viewModel.renameDevice(id, name) },
             onForget = { viewModel.forgetDevice(it) },
-            onAdd = { switcherOpen = false; onAddDevice() },
+            onAdd = { onAddDevice() },
             onDismiss = { switcherOpen = false },
-            onBackup = { switcherOpen = false; backupAction = BackupAction.BACKUP },
-            onRestore = { switcherOpen = false; backupAction = BackupAction.RESTORE },
+            onBackup = { backupAction = BackupAction.BACKUP },
+            onRestore = { backupAction = BackupAction.RESTORE },
         )
     }
 

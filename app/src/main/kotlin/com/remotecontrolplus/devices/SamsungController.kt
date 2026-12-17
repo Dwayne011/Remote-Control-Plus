@@ -42,6 +42,8 @@ class SamsungController(
     // Kept as the old name: the TV is sent it on every connection, and a new name could make it ask to Allow again.
     private val appName: String = "Remote Control Plus",
 ) : TvController, Pairable {
+    override val pairsWithCode = false
+
 
     override val capabilities = Capabilities(keys = Capabilities.ALL_KEYS - RemoteKey.ASSISTANT, textEntry = true)
 

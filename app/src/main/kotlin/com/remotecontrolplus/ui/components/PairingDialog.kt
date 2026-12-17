@@ -48,14 +48,12 @@ fun PairingDialog(
             Column {
                 when (state) {
                     is PairingUiState.Starting -> {
-                        Text("Contacting your ${device.type.label}…")
-                        Spacer(Modifier.height(16.dp))
-                        com.remotecontrolplus.ui.theme.MovingBar()
+                        com.remotecontrolplus.ui.theme.WorkingLine("Contacting your ${device.type.label}", step = 1, of = state.of)
                     }
                     is PairingUiState.AwaitingApproval -> {
                         Text(state.instruction)
                         Spacer(Modifier.height(16.dp))
-                        com.remotecontrolplus.ui.theme.MovingBar()
+                        com.remotecontrolplus.ui.theme.WorkingLine("Waiting for the TV", step = 2, of = 2)
                     }
                     is PairingUiState.AwaitingPin -> {
                         Text(state.instruction)
@@ -73,7 +71,7 @@ fun PairingDialog(
                         )
                         if (state.inProgress) {
                             Spacer(Modifier.height(16.dp))
-                            com.remotecontrolplus.ui.theme.MovingBar()
+                            com.remotecontrolplus.ui.theme.WorkingLine("Checking the code", step = 3, of = 3)
                         }
                     }
                     is PairingUiState.Failed -> Text(state.message, color = MaterialTheme.colorScheme.error)

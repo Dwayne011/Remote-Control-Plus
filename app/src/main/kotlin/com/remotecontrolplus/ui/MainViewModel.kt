@@ -24,14 +24,16 @@ import kotlinx.coroutines.withContext
 
 sealed interface BackupState {
     data object Idle : BackupState
-    data class Working(val words: String) : BackupState
+    /** Step [step] of [of], with words saying what is happening. */
+    data class Working(val words: String, val step: Int, val of: Int) : BackupState
     data class Done(val message: String) : BackupState
     data class Failed(val message: String) : BackupState
 }
 
 sealed interface PairingUiState {
     data object Idle : PairingUiState
-    data object Starting : PairingUiState
+    /** Step 1 of [of]: contacting the TV. */
+    data class Starting(val of: Int) : PairingUiState
     data class AwaitingApproval(val instruction: String) : PairingUiState
     data class AwaitingPin(val instruction: String, val inProgress: Boolean = false, val error: String? = null) : PairingUiState
     data class Failed(val message: String) : PairingUiState
@@ -145,7 +147,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         Diagnostics.log("app", "start pairing with ${device.type.label} '${device.name}'")
         cancelPairing(silent = true)
         _pairingDevice.value = device
-        _pairing.value = PairingUiState.Starting
 
         // Pair on a fresh controller so the live one is not disturbed.
         val c = app.controllers.create(device, credentials.get(device.id))
@@ -153,6 +154,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _pairing.value = PairingUiState.Done
             return@launch
         }
+        val steps = if (c.pairsWithCode) 3 else 2
+        Diagnostics.log("app", "pairing '${device.name}' in $steps steps (${if (c.pairsWithCode) "with a code" else "accepted on the TV"})")
+        _pairing.value = PairingUiState.Starting(steps)
         pairingController = c
         val handle = try {
             withContext(Dispatchers.IO) { c.beginPairing() }
@@ -175,7 +179,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         Diagnostics.log("app", "start voice pairing with '${device.name}'")
         cancelPairing(silent = true)
         _pairingDevice.value = device
-        _pairing.value = PairingUiState.Starting
+        _pairing.value = PairingUiState.Starting(3)
         val c = controller.value as? com.remotecontrolplus.core.VoicePairable
         if (c == null) {
             _pairing.value = PairingUiState.Failed("This TV has no voice pairing")
@@ -243,10 +247,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun clearBackupState() { _backupState.value = BackupState.Idle }
 
     fun writeBackup(uri: android.net.Uri, password: CharArray) = viewModelScope.launch {
-        _backupState.value = BackupState.Working("Encrypting your TVs and pairings")
+        _backupState.value = BackupState.Working("Encrypting your TVs and pairings", 1, 2)
         _backupState.value = runCatching {
             val (bytes, summary) = withContext(Dispatchers.Default) { backup.write(password) }
-            _backupState.value = BackupState.Working("Saving the backup file")
+            _backupState.value = BackupState.Working("Saving the backup file", 2, 2)
             withContext(Dispatchers.IO) {
                 app.contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) } ?: error("Could not open the file to write")
             }
@@ -259,12 +263,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun restoreBackup(uri: android.net.Uri, password: CharArray) = viewModelScope.launch {
-        _backupState.value = BackupState.Working("Reading the backup file")
+        _backupState.value = BackupState.Working("Reading the backup file", 1, 2)
         _backupState.value = runCatching {
             val bytes = withContext(Dispatchers.IO) {
                 app.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: error("Could not open the file")
             }
-            _backupState.value = BackupState.Working("Unlocking it with your password")
+            _backupState.value = BackupState.Working("Unlocking it and adding your TVs", 2, 2)
             val summary = withContext(Dispatchers.Default) { backup.restore(bytes, password) }
             remote.reconnect()
             BackupState.Done("Restored ${summary.tvs} TV(s) and ${summary.pairings} pairing(s).")

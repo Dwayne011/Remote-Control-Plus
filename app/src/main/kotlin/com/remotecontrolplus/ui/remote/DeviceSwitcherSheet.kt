@@ -25,11 +25,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,7 +40,10 @@ import com.remotecontrolplus.core.Haptics
 import com.remotecontrolplus.core.TvDevice
 import com.remotecontrolplus.ui.components.icon
 
-/** The "which TV am I controlling" picker, as a Material 3 modal bottom sheet. */
+/**
+ * The "which TV am I controlling" picker, as a [com.remotecontrolplus.ui.theme.FrostSheet].
+ * Each choice happens at once and the sheet leaves over it.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DeviceSwitcherSheet(
@@ -56,17 +57,11 @@ fun DeviceSwitcherSheet(
     onBackup: () -> Unit = {},
     onRestore: () -> Unit = {},
 ) {
-    val sheetState = rememberModalBottomSheetState()
     var confirmForget by remember { mutableStateOf<TvDevice?>(null) }
     var renaming by remember { mutableStateOf<TvDevice?>(null) }
 
     val frost = com.remotecontrolplus.ui.theme.Frost.current
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        shape = com.remotecontrolplus.ui.theme.FrostShapes.sheet,
-        containerColor = frost.sheet,
-    ) {
+    com.remotecontrolplus.ui.theme.FrostSheet(onDismiss = onDismiss) { close ->
         Column(Modifier.padding(horizontal = 12.dp).padding(bottom = 24.dp)) {
             Overline("YOUR TVS")
             devices.forEachIndexed { index, device ->
@@ -77,7 +72,7 @@ fun DeviceSwitcherSheet(
                     title = device.name,
                     caption = device.type.label,
                     selected = selected,
-                    onClick = { onSelect(device.id) },
+                    onClick = { onSelect(device.id); close() },
                 ) {
                     IconButton(onClick = { Haptics.click(); renaming = device }) {
                         Icon(com.remotecontrolplus.ui.theme.FrostIcons.Edit, contentDescription = "Rename ${device.name}", tint = frost.textMuted, modifier = Modifier.size(18.dp))
@@ -96,11 +91,11 @@ fun DeviceSwitcherSheet(
             }
             Spacer(Modifier.height(10.dp))
             Overline("MORE")
-            FrostRow(com.remotecontrolplus.ui.theme.FrostIcons.Plus, "Add a TV", null, false, { Haptics.click(); onAdd() }) { Chevron() }
+            FrostRow(com.remotecontrolplus.ui.theme.FrostIcons.Plus, "Add a TV", null, false, { Haptics.click(); onAdd(); close() }) { Chevron() }
             Hairline()
-            FrostRow(com.remotecontrolplus.ui.theme.FrostIcons.Backup, "Back up TVs and pairings", null, false, { Haptics.click(); onBackup() }) { Chevron() }
+            FrostRow(com.remotecontrolplus.ui.theme.FrostIcons.Backup, "Back up TVs and pairings", null, false, { Haptics.click(); onBackup(); close() }) { Chevron() }
             Hairline()
-            FrostRow(com.remotecontrolplus.ui.theme.FrostIcons.Restore, "Restore from a backup", null, false, { Haptics.click(); onRestore() }) { Chevron() }
+            FrostRow(com.remotecontrolplus.ui.theme.FrostIcons.Restore, "Restore from a backup", null, false, { Haptics.click(); onRestore(); close() }) { Chevron() }
         }
     }
 
